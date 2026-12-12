@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTEX New Energy | Plant & Process Dashboard</title>
+<link rel="icon" href="utex-logo.png">
+<style>
+:root{
+  --purple:#512D6D; --purple-d:#3b1f52; --gold:#B38F3A; --gold-l:#E0CB82;
+  --bg:#F7F5F9; --surface:#fff; --ink:#24182e; --muted:#6b6075; --line:#e3dde9;
+  --side:264px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* sidebar */
+.side{width:var(--side);flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.brand{display:block;padding:22px 24px 18px;border-bottom:1px solid var(--line)}
+.brand img{width:150px;max-width:100%;height:auto;display:block}
+.nav{padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav a{display:block;text-decoration:none;padding:11px 14px;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--ink);border-left:3px solid transparent}
+.nav a small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.nav a:hover{background:#f1ecf5}
+.nav a[aria-current="page"]{background:#efe8f5;border-left-color:var(--gold);color:var(--purple);font-weight:600}
+.side-foot{margin-top:auto;padding:16px 24px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+
+/* main */
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line);min-height:52px}
+.bar h1{font-size:16px;margin:0;font-weight:600;color:var(--purple);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:7px;border:1px solid var(--purple);background:var(--surface);color:var(--purple);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--purple);color:#fff}
+.btn.solid{background:var(--purple);color:#fff}
+.btn.solid:hover{background:var(--purple-d)}
+.stage{flex:1;min-height:0;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+iframe.on{display:block}
+
+/* home */
+.home{position:absolute;inset:0;overflow:auto;padding:44px clamp(20px,5vw,64px)}
+.home[hidden]{display:none}
+.home h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 10px;color:var(--purple);font-weight:700;max-width:22ch}
+.home p.lead{margin:0 0 32px;color:var(--muted);font-size:16px;max-width:60ch;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1000px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:22px;text-decoration:none}
+.card:hover{border-color:var(--purple);border-top-color:var(--purple)}
+.card h3{margin:0 0 8px;font-size:18px;color:var(--purple)}
+.card p{margin:0 0 18px;color:var(--muted);font-size:14.5px;line-height:1.5;flex:1}
+.card span{font-size:13.5px;font-weight:600;color:var(--purple)}
+
+/* mobile */
+@media (max-width:860px){
+  body{flex-direction:column}
+  .side{width:100%;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center}
+  .brand{padding:10px 14px;border:0;flex:none}
+  .brand img{width:84px}
+  .nav{flex-direction:row;padding:8px;overflow-x:auto;flex:1}
+  .nav a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:9px 12px}
+  .nav a small{display:none}
+  .side-foot{display:none}
+  .bar .btn.fs{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.card,.nav a{transition:background .15s,color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <a class="brand" href="#home" aria-label="UTEX New Energy – dashboard home">
+    <img src="utex-logo.png" alt="UTEX New Energy">
+  </a>
+  <nav class="nav" id="nav" aria-label="Applications"></nav>
+  <div class="side-foot">UTEX New Energy</div>
+</aside>
+
+<div class="main">
+  <div class="bar">
+    <h1 id="title">Dashboard</h1>
+    <a class="btn" id="newtab" href="#" target="_blank" rel="noopener" hidden>Open in new tab</a>
+    <button class="btn fs" id="fs" type="button" hidden>Full screen</button>
+  </div>
+  <div class="stage" id="stage">
+    <section class="home" id="home">
+      <h2>Plant and process dashboard</h2>
+      <p class="lead">Four tools in one place: the live plant view, the factory digital twin, the cell manufacturing process, and the LFP simulation lab. Pick one to open it.</p>
+      <div class="grid" id="cards"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* To add or rename an app: edit this list only. Put the file in the same folder as index.html */
+var APPS = [
+  {id:"plant",   file:"plant-visualisation.html",  title:"Live BESS Plant Visualisation",     desc:"Live 3D view of the BESS plant."},
+  {id:"twin",    file:"factory-digital-twin.html", title:"BESS Manufacturing Digital Twin",   desc:"Digital twin of the BESS manufacturing factory."},
+  {id:"process", file:"manufacturing-process.html",title:"Li-ion Manufacturing Process",      desc:"Technical schematic of the lithium-ion cell manufacturing process."},
+  {id:"lfp",     file:"lfp-simulation-lab.html",   title:"LFP Electrochemical Simulation Lab",desc:"Hindi-guided LFP electrochemical simulation."}
+];
+
+var nav = document.getElementById("nav"),
+    cards = document.getElementById("cards"),
+    stage = document.getElementById("stage"),
+    home = document.getElementById("home"),
+    title = document.getElementById("title"),
+    newtab = document.getElementById("newtab"),
+    fsBtn = document.getElementById("fs"),
+    frame = null;
+
+function link(href, cls){ var a=document.createElement("a"); a.href=href; if(cls)a.className=cls; return a; }
+
+var homeLink = link("#home"); homeLink.textContent = "Home"; homeLink.dataset.id = "home"; nav.appendChild(homeLink);
+APPS.forEach(function(app){
+  var a = link("#"+app.id); a.dataset.id = app.id;
+  a.appendChild(document.createTextNode(app.title));
+  var s = document.createElement("small"); s.textContent = app.desc; a.appendChild(s);
+  nav.appendChild(a);
+
+  var c = link("#"+app.id, "card");
+  c.innerHTML = "<h3></h3><p></p><span>Open</span>";
+  c.querySelector("h3").textContent = app.title;
+  c.querySelector("p").textContent = app.desc;
+  cards.appendChild(c);
+});
+
+function route(){
+  var id = (location.hash || "#home").slice(1);
+  var app = APPS.filter(function(a){return a.id===id;})[0];
+
+  Array.prototype.forEach.call(nav.children, function(a){
+    if (a.dataset.id === (app ? app.id : "home")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+
+  /* only one app runs at a time, so 3D scenes don't compete for CPU/GPU */
+  if (frame){ frame.src = "about:blank"; frame.remove(); frame = null; }
+
+  if (!app){
+    home.hidden = false; title.textContent = "Dashboard";
+    newtab.hidden = true; fsBtn.hidden = true;
+    document.title = "UTEX New Energy | Plant & Process Dashboard";
+    return;
+  }
+  home.hidden = true;
+  title.textContent = app.title;
+  document.title = app.title + " | UTEX New Energy";
+  newtab.href = app.file; newtab.hidden = false; fsBtn.hidden = false;
+
+  frame = document.createElement("iframe");
+  frame.className = "on";
+  frame.title = app.title;
+  frame.setAttribute("allow","fullscreen");
+  frame.setAttribute("allowfullscreen","");
+  frame.src = app.file;
+  stage.appendChild(frame);
+}
+
+fsBtn.addEventListener("click", function(){
+  if (!frame) return;
+  var f = frame.requestFullscreen || frame.webkitRequestFullscreen;
+  if (f) f.call(frame);
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

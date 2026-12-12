@@ -1,0 +1,698 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>UTEX New Energy | BESS Manufacturing Digital Twin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Interactive 18-stage BESS manufacturing digital twin concept for UTEX New Energy."><style>
+*{box-sizing:border-box}body{margin:0;font:13px system-ui,sans-serif;background:#10161d;color:#dfe7ee;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#top{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0c1218e6;border-bottom:1px solid #2a3846}
+button{background:#1d2a36;color:#dfe7ee;border:1px solid #34485a;border-radius:6px;padding:6px 11px;margin-left:6px;cursor:pointer}
+button:hover,button.on{background:#e8a317;color:#111;border-color:#e8a317}
+#nav{position:fixed;top:54px;left:8px;bottom:56px;width:210px;overflow:auto;background:#0c1218d9;border:1px solid #2a3846;border-radius:8px;padding:6px}
+#nav div{padding:6px 8px;border-radius:5px;cursor:pointer;font-size:12px}#nav div:hover{background:#1d2a36}
+#nav div.on{background:#e8a317;color:#111}#nav div.done{color:#6fd08c}
+#info{position:fixed;top:54px;right:8px;width:320px;max-height:calc(100% - 118px);overflow:auto;background:#0c1218e6;border:1px solid #2a3846;border-radius:8px;padding:14px}
+#info h2{margin:0 0 4px;font-size:16px;color:#e8a317}#info h4{margin:10px 0 3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fa6c4}
+#info p,#info li{margin:2px 0;line-height:1.4}#info ul{margin:0;padding-left:16px}#info li.cur{color:#e8a317;font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#0c1218e6;border-top:1px solid #2a3846}
+#prog{flex:1;height:8px;background:#22313d;border-radius:4px;overflow:hidden}#fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#2d9cdb,#e8a317)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#10161d;font-size:18px;z-index:9;transition:opacity .6s}
+body.present #nav,body.present #top{display:none}body.present #info{top:12px}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5))}
+#top,#nav,#info,#bar{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#info{background:rgba(11,17,23,.91);border-color:#40505d}
+#nav{background:rgba(11,17,23,.88)}
+#bar{background:rgba(11,17,23,.92)}
+#vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.26))}
+@media(max-width:900px){
+  #top{height:auto;min-height:46px;align-items:flex-start;gap:8px;padding:8px;flex-wrap:wrap}
+  #top b{font-size:12px}
+  #views{display:flex;flex-wrap:wrap;justify-content:flex-end}
+  button{padding:5px 7px;margin:2px;font-size:11px}
+  #nav{top:88px;width:164px;bottom:58px}
+  #info{top:88px;right:6px;width:min(270px,calc(100vw - 182px));max-height:calc(100% - 146px);padding:10px}
+  #info h2{font-size:14px}
+}
+@media(max-width:600px){
+  #nav{width:132px;top:104px;font-size:10px}
+  #nav div{font-size:10px;padding:6px 4px}
+  #info{width:calc(100vw - 146px);top:104px;max-height:calc(100% - 160px);font-size:11px}
+  #bar{height:48px;padding:0 6px;gap:3px}
+  #pct{font-size:10px}
+}
+#top{background:linear-gradient(90deg,#0c1218f2,#16212bcc)}#top b{font-size:15px;letter-spacing:.06em;background:linear-gradient(90deg,#e8a317,#ffe08a);-webkit-background-clip:text;color:transparent}
+#nav,#info{box-shadow:0 8px 30px #0008;border-radius:12px}button{transition:.18s;font-weight:600}button:hover{transform:translateY(-1px);box-shadow:0 4px 14px #e8a31766}
+#nav div{transition:.15s;border-left:3px solid transparent}#nav div.on{border-left-color:#fff;box-shadow:0 0 14px #e8a31788}
+#info{animation:in .5s}@keyframes in{from{opacity:0;transform:translateX(20px)}}
+#fill{box-shadow:0 0 12px #e8a317;transition:width .8s}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script></head><body>
+<canvas id="c"></canvas>
+<header id="top"><b>BESS Factory Digital Twin</b><div id="views">
+<button data-v="iso">Iso</button><button data-v="top">Top</button><button data-v="side">Side</button>
+<button id="rot">360°</button><button id="exp">Exploded</button><button id="inside">Inside container</button><button id="pres">Present</button><button id="voice" class="on" title="Hindi movie-style narrator">🎙 नैरेटर: ON</button><select id="vsel" title="Hindi voice" style="max-width:150px;background:#0c1218;color:#fff;border:1px solid #2a3846;border-radius:8px;padding:4px 6px;font-size:12px"></select><button id="replay" title="Replay story">↻</button></div></header>
+<nav id="nav"></nav>
+<aside id="info"></aside>
+<footer id="bar"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button>
+<div id="prog"><i id="fill"></i></div><span id="pct">0/18</span></footer>
+<div id="vig"></div><div id="load">Loading factory…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// name, purpose, input, machinery, output, QC, flow steps
+const S=(name,purpose,input,mach,output,qc,flow)=>({name,purpose,input,mach,output,qc,flow});
+const STAGES=[
+S("Raw Material Receiving","Unload and register all incoming cells, structures and electrical components.","Cell pallets, busbars, PCBs, steel frames, HVAC, PCS, cabling","Dock levellers, forklifts, overhead crane, barcode scanners","Registered, staged materials with traceable lot IDs","Delivery vs PO check, shock/tilt indicators, damage photos",["Truck docks & unloads","Forklift moves pallets","Barcode/lot registration","Release to quarantine"]),
+S("Incoming Quality Inspection","Verify incoming cells and parts meet specification before use.","Staged cells and components","Optical scanner, OCV/IR tester, calipers, X-ray sampler","Accepted batches or rejected lots","Voltage, internal resistance, dimensions, visual defects, AQL sampling",["Load tray on conveyor","Visual/dimension scan","OCV & IR test","Accept / reject"]),
+S("Cell Sorting and Grading","Group cells by capacity and impedance so modules are well matched.","Accepted cells","Formation & grading cyclers, KUKA sorting robots, grade bins","Cells binned into matched grades (A/B/C)","Capacity ±0.5%, IR spread, self-discharge, serial tracking",["Charge/discharge cycle","Measure capacity & IR","Robot picks cell","Drop into grade bin"]),
+S("Battery Module Assembly","Stack and compress matched cells into modules with insulation and end plates.","Graded cells, end plates, insulation, cooling plates","KUKA stacking robots + AMR, compression press, glue dispensing, strapping","Mechanical battery module (e.g. 1P52S)","Stack dimension, compression force, insulation resistance",["Dispense adhesive","Robot stacks cells","Compress & strap","Mount end plates"]),
+S("Busbar and Electrical Connection","Join cell terminals with busbars and attach sense wiring.","Mechanical modules, busbars, sense harness","KUKA robot laser welding cell, weld inspection camera, torque tools","Electrically connected module","Weld pull test, contact resistance, vision weld check",["Place busbar","Laser weld terminals","Vision inspect","Fit sense harness"]),
+S("BMS Integration","Install and configure the battery management system boards.","Welded modules, slave BMS boards, firmware","PCB bench, firmware flash station, comms tester","Module with live BMS telemetry","Voltage/temp channel accuracy, CAN link, firmware version",["Mount BMS board","Connect harness","Flash firmware","Verify telemetry"]),
+S("Battery Rack Assembly","Assemble modules into a rack with rack-level BMS and DC protection.","BMS modules, rack frame, rack BMS, DC fuse/switch","Overhead crane, KUKA AMR, module lift, torque stations","Complete battery rack (~250–400 kWh)","Torque audit, insulation (hi-pot), rack BMS comms",["Erect frame","Lift modules in","Wire series string","Fit rack BMS & DC box"]),
+S("Container Preparation","Prepare the 20/40 ft ISO container shell for equipment.","Bare container, floor kit, insulation, trays","Welding bay, paint booth, crane","Clean, insulated container with trays and mounts","Weld seams, paint DFT, door seals, leak test",["Inspect shell","Fit insulation & floor","Install cable trays","Paint & seal check"]),
+S("Battery Rack Installation","Place and anchor racks inside the container.","Racks, container","Gantry crane, rack skates, laser alignment","Container with racks installed","Alignment, anchor torque, rack spacing",["Crane lifts rack","Skate into container","Align & anchor","Connect DC busbars"]),
+S("Thermal Management Installation","Install liquid cooling/HVAC to hold cells at 20–30 °C.","Chiller, coolant piping, manifolds, hoses","Pipe benders, leak testers, glycol fill unit","Closed thermal loop","Pressure test, leak test, flow rate, temperature sensors",["Mount chiller","Run coolant pipes","Connect rack manifolds","Pressure test & fill"]),
+S("Fire Detection and Suppression Installation","Fit detection and suppression to isolate thermal events.","Smoke/gas detectors, agent cylinders, nozzles, controller","Pipe tools, controller programming station","Active fire protection system","Detector response test, discharge path, controller logic",["Mount detectors","Install agent cylinders","Pipe nozzles","Commission panel"]),
+S("PCS Installation","Install the power conversion system (bi-directional inverter).","PCS cabinet, DC/AC cables, transformer interface","Cabinet lift, cable pullers, torque tools","Container with PCS cabinet connected","Torque marking, polarity, insulation test",["Lift PCS cabinet","Fix to base","Terminate DC cables","Terminate AC cables"]),
+S("Electrical Cabinet and Wiring Integration","Install distribution, auxiliary power and control wiring.","AC/DC panels, aux transformer, cables, labels","Wire harness bench, label printers, crimpers","Fully wired container","Wiring vs drawing, ferrule/crimp pull test, labelling",["Mount cabinets","Pull power cables","Wire control loops","Label & dress"]),
+S("EMS and Communication Integration","Install EMS controller, network and SCADA interfaces.","EMS controller, switch, gateway, meters","Programming laptops, network testers","Communicating, controllable BESS","Modbus/IEC 104/61850 map test, time sync, cyber settings",["Mount EMS & switch","Connect fibre/ethernet","Load config","Link to SCADA"]),
+S("Electrical and Safety Testing","Prove electrical safety before energising.","Wired container","Hi-pot tester, megger, earth tester, thermal camera","Safety test report","Insulation ≥1 MΩ, earth continuity, hi-pot, E-stop",["Insulation test","Earth test","Hi-pot","E-stop & interlocks"]),
+S("Factory Acceptance Testing","Run the system under load against the customer specification.","Energised container, test protocol","Grid simulator, load bank, data logger","Signed FAT report","Capacity, round-trip efficiency, response time, alarms",["Energise","Charge/discharge","Grid-code response","Fault simulation"]),
+S("Final Inspection and Packaging","Final visual/doc check, sealing and transport protection.","Accepted container, documentation","Inspection platform, desiccant, wrapping, tags","Packed shipment-ready BESS","Paint/dents, seals, label checks, doc pack, shock loggers",["Visual inspection","Fit shock loggers","Seal & wrap","Docs & tagging"]),
+S("Finished Goods and Dispatch","Stage, load and ship completed units.","Packed BESS units","Gantry crane, trailers, yard tractor","BESS on a truck to site","Lashing check, weight/CoG, shipping docs",["Stage in yard","Crane lift","Lash on trailer","Dispatch"])];
+
+
+
+const anims = [];                       // per-frame animation callbacks
+const mat = (c, m = .2, r = .6, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, ...o });
+const M = { steel: mat(0x87939c, .72, .48), dark: mat(0x252c32, .35, .72), blue: mat(0x315b7c, .28, .62), cell: mat(0x253d58, .32, .48),
+  yellow: mat(0xe5b52b, .12, .72), orange: mat(0xe07827, .12, .7), red: mat(0xb84238, .12, .68), green: mat(0x43845a, .12, .72), white: mat(0xdce1e4, .12, .72),
+  rubber: mat(0x111518, 0, .94), glass: mat(0x88c8df, .05, .22, { transparent: true, opacity: .16, depthWrite: false }),
+  shell: mat(0xc5cdd2, .18, .78), screen: mat(0x126c51, 0, .38, { emissive: 0x0a5f43, emissiveIntensity: .55 }),
+  skin: mat(0xe0ac8a, 0, .86), glow: mat(0xd65a37, 0, .55, { emissive: 0x8d2415, emissiveIntensity: .65 }) };
+anims.push(tm => { M.screen.emissiveIntensity = .5 + .12 * Math.sin(tm * 1.8); M.glow.emissiveIntensity = .55 + .12 * Math.sin(tm * 2.5); });
+M.korange = mat(0xff6600, .45, .28); M.kgrey = mat(0x3b4046, .75, .4);
+const kukaTex = (() => { const k = document.createElement('canvas'); k.width = 256; k.height = 72; const q = k.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 72); q.fillStyle = '#ff6600'; q.font = 'bold 54px Arial Black,Arial,sans-serif'; q.textAlign = 'center'; q.fillText('KUKA', 128, 56); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const mk = (g, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+const B = (g, w, h, d, m, x, y, z) => mk(g, new THREE.BoxGeometry(w, h, d), m, x, y, z);
+const C = (g, r, h, m, x, y, z, s = 20) => mk(g, new THREE.CylinderGeometry(r, r, h, s), m, x, y, z);
+const sub = (g, x, y, z, ry = 0) => { const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = ry; g.add(s); return s; };
+
+// ---- Real GLB models: list them in assets/models/manifest.json (see manifest.example.json) ----
+const MAN = await fetch('assets/models/manifest.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const glbLoader = new GLTFLoader();
+const glbWrap = (name, fn) => (...a) => { const g = fn(...a), m = MAN[name]; if (!m) return g;
+  glbLoader.load('assets/models/' + m.file, r => { g.children.slice().forEach(c => c.visible = false);               // hide procedural stand-in
+    const o = r.scene; o.scale.setScalar(m.scale ?? 1); o.position.y = m.y ?? 0; o.rotation.y = m.ry ?? 0; o.traverse(k => k.isMesh && (k.castShadow = k.receiveShadow = true)); g.add(o); },
+    undefined, () => console.warn('GLB not found:', m.file)); return g; };
+
+// ---------- equipment ----------
+function _conveyor(g, x, z, len, ry = 0) {
+  const c = sub(g, x, 0, z, ry);
+  B(c, len, .13, 1.08, M.dark, 0, .88, 0);
+  B(c, len, .18, .09, M.steel, 0, .91, .56);
+  B(c, len, .18, .09, M.steel, 0, .91, -.56);
+  for (let i = 0; i <= len; i += 2.2) {
+    B(c, .10, .78, .10, M.steel, i - len / 2, .40, .49);
+    B(c, .10, .78, .10, M.steel, i - len / 2, .40, -.49);
+    B(c, .16, .05, .16, M.dark, i - len / 2, .08, .49);
+    B(c, .16, .05, .16, M.dark, i - len / 2, .08, -.49);
+  }
+  for (let i = 0; i < len; i += .42) {
+    const roller = C(c, .055, 1.0, M.steel, i - len / 2 + .21, .99, 0, 12);
+    roller.rotation.x = Math.PI / 2;
+  }
+  B(c, len, .05, .025, M.yellow, 0, 1.04, .61);
+  B(c, len, .05, .025, M.yellow, 0, 1.04, -.61);
+  return c;
+}
+// ---- products shown beside the KUKA robots ----
+let CUR = -1; M.cu = mat(0xc9733a, .9, .28); M.pcb = mat(0x1f7a3a, .2, .5);
+function tag(g, text, x, y, z) { const k = document.createElement('canvas'); k.width = 512; k.height = 96; const q = k.getContext('2d'); q.fillStyle = '#0c1218ee'; q.fillRect(0, 0, 512, 96); q.fillStyle = '#ff6600'; q.fillRect(0, 0, 10, 96); q.fillStyle = '#fff'; q.font = 'bold 34px sans-serif'; q.fillText(text, 26, 60);
+  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, toneMapped: false })); sp.scale.set(3.4, .64, 1); sp.position.set(x, y, z); g.add(sp); }
+function cellP() {
+  const c = new THREE.Group();
+  const can = mat(0x8c989f, .55, .42), lid = mat(0xb9c1c6, .58, .36), ins = mat(0x252a2e, .05, .8);
+  B(c, .235, .47, .19, can, 0, .235, 0);
+  B(c, .238, .035, .194, lid, 0, .472, 0);
+  B(c, .17, .018, .145, ins, 0, .492, 0);
+  C(c, .026, .055, M.steel, -.07, .52, 0, 12);
+  C(c, .026, .055, M.steel, .07, .52, 0, 12);
+  B(c, .12, .17, .006, M.white, 0, .25, .098);
+  B(c, .085, .012, .008, M.blue, 0, .29, .103);
+  return c;
+}
+function modP(n, bus) {
+  const m = new THREE.Group();
+  B(m, 1.18, .09, .66, M.dark, 0, .045, 0);
+  for (let i = 0; i < n; i++) {
+    const x = -.5 + i * .92 / Math.max(1, n - 1);
+    B(m, .072, .42, .54, i % 2 ? M.blue : M.cell, x, .30, 0);
+    B(m, .074, .025, .55, M.steel, x, .525, 0);
+  }
+  B(m, .055, .48, .62, M.steel, -.59, .30, 0);
+  B(m, .055, .48, .62, M.steel, .59, .30, 0);
+  for (const z of [-.25, .25]) {
+    C(m, .025, .48, M.steel, -.57, .30, z, 10);
+    C(m, .025, .48, M.steel, .57, .30, z, 10);
+  }
+  if (bus) for (const z of [.19, -.19]) {
+    B(m, .98, .025, .075, M.cu, 0, .56, z);
+    for (let i = 0; i < Math.min(n, 8); i++) B(m, .035, .035, .09, M.cu, -.46 + i * .13, .57, z);
+  }
+  return m;
+}
+function pcb() { const p = new THREE.Group(); B(p, .7, .03, .45, M.pcb, 0, 0, 0); for (let i = 0; i < 5; i++) B(p, .1, .03, .1, M.dark, -.25 + i * .12, .03, .05); B(p, .12, .06, .2, M.white, .3, .04, -.1); return p; }
+const grid = (g, rows) => { for (let r = 0; r < rows; r++) for (let i = 0; i < 8; i++) { const c = cellP(); c.position.set(-.95 + i * .27, .88, (r - (rows - 1) / 2) * .4); g.add(c); } };
+const at = (g, o, x = 0, y = .92, z = 0) => { o.position.set(x, y, z); g.add(o); };
+const PROD = {
+  1: { tag: 'Prismatic LFP cell – illustrative model', held: cellP, stand: [1.7, 1.7], stock: g => [-.26, 0, .26].forEach(x => at(g, cellP(), x)), table: [0, -3.4], bulk: g => grid(g, 2) },
+  2: { tag: 'Cells to Grade A / B / C', held: cellP, stand: [1.7, 1.7], stock: g => [-.26, 0, .26].forEach(x => at(g, cellP(), x)) },
+  3: { tag: 'Cell stack to module – illustrative', held: cellP, stand: [1.7, 1.7], stock: g => at(g, modP(6, false), 0, .94) },
+  4: { tag: 'Module + copper busbars', held: () => { const b = new THREE.Group(); B(b, .8, .03, .12, M.cu, 0, 0, 0); return b; }, stand: [0, -2], stock: g => at(g, modP(12, true), -.04, .94) },
+  5: { tag: 'BMS slave board', held: pcb, stand: [1.7, 1.7], stock: g => { at(g, modP(12, true), -.04, .94); at(g, pcb(), 0, 1.5, 0); }, table: [-3.4, 0], bulk: g => [-.6, 0, .6].forEach((x, k) => { for (let j = 0; j < 4; j++) at(g, pcb(), x, .92 + j * .05); }) } };
+function addProducts(r, a6) { const P = PROD[CUR]; if (!P) return; const h = P.held(); h.position.set(.55, -.25, 0); a6.add(h);
+  const st = sub(r, P.stand[0], 0, P.stand[1]); B(st, .9, .9, .9, M.steel, 0, .45, 0); B(st, 1, .05, 1, M.korange, 0, .92, 0); P.stock(st); tag(st, P.tag, 0, 2.5, 0);
+  if (P.table) { const t = sub(r, P.table[0], 0, P.table[1]); B(t, 2.2, .85, 1.3, M.steel, 0, .42, 0); B(t, 2.3, .05, 1.4, M.dark, 0, .87, 0); P.bulk(t); tag(t, 'Stock: ' + P.tag, 0, 2.3, 0); } }
+function _robot(g, x, z, col, ry = 0) { const r = sub(g, x, 0, z, ry);                       // KUKA-style 6-axis KR series
+  B(r, 1.3, .1, 1.3, M.dark, 0, .05, 0); C(r, .55, .3, M.kgrey, 0, .25, 0, 24);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.5, 2.7, 48), new THREE.MeshStandardMaterial({ color: 0xffd400, emissive: 0xffc400, emissiveIntensity: .6, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .11; r.add(ring);   // robot reach/safety zone
+  const a1 = sub(r, 0, .4, 0); C(a1, .42, .3, M.kgrey, 0, .15, 0, 24); B(a1, .75, .85, .6, M.korange, -.1, .72, 0);
+  const a2 = sub(a1, .2, 1.0, 0); C(a2, .27, .7, M.kgrey, 0, 0, 0, 20).rotation.x = Math.PI / 2; B(a2, .4, 1.5, .42, M.korange, 0, .7, 0);
+  for (const sd of [1, -1]) { const lb = new THREE.Mesh(new THREE.PlaneGeometry(.55, .15), new THREE.MeshBasicMaterial({ map: kukaTex, toneMapped: false })); lb.position.set(0, .75, sd * .216); lb.rotation.y = sd > 0 ? 0 : Math.PI; lb.rotation.z = Math.PI / 2; a2.add(lb); }
+  const a3 = sub(a2, 0, 1.4, 0); C(a3, .24, .8, M.kgrey, 0, 0, 0, 20).rotation.x = Math.PI / 2; B(a3, 1.3, .34, .36, M.korange, .65, 0, 0);
+  const a4 = sub(a3, 1.3, 0, 0); C(a4, .17, .5, M.korange, .2, 0, 0, 16).rotation.z = Math.PI / 2;
+  const a5 = sub(a4, .45, 0, 0); C(a5, .13, .3, M.kgrey, 0, 0, 0, 16).rotation.x = Math.PI / 2;
+  const a6 = sub(a5, .2, 0, 0); C(a6, .1, .12, M.steel, .06, 0, 0, 16).rotation.z = Math.PI / 2; B(a6, .08, .5, .14, M.dark, .2, 0, 0); B(a6, .25, .06, .1, M.steel, .35, .22, 0); B(a6, .25, .06, .1, M.steel, .35, -.22, 0); addProducts(r, a6);   // gripper + products
+  const ph = Math.random() * 6; anims.push(tm => { a1.rotation.y = Math.sin(tm * .6 + ph) * .9; a2.rotation.z = -.55 + Math.sin(tm * 1.1 + ph) * .25; a3.rotation.z = .9 + Math.sin(tm * 1.3 + ph + 1) * .3; a4.rotation.x = tm * .8; a5.rotation.z = Math.sin(tm * 2 + ph) * .4; }); return r; }
+function amr(g, z, range) {
+  const a = sub(g, 0, 0, z); // Low-profile autonomous mobile robot with a stable payload deck.
+  B(a, 1.8, .24, 1.12, M.kgrey, 0, .28, 0);
+  B(a, 1.78, .08, 1.10, M.korange, 0, .43, 0);
+  for (const sx of [-.68, .68]) for (const sz of [-.42, .42]) C(a, .105, .13, M.dark, sx, .20, sz, 14).rotation.x = Math.PI / 2;
+  B(a, 1.0, .08, .78, M.steel, 0, .52, 0);
+  B(a, .82, .46, .62, M.cell, 0, .80, 0);
+  B(a, 1.82, .035, 1.12, M.screen, 0, .16, 0);
+  const ph = Math.random() * Math.PI * 2;
+  const start = a.position.x;
+  anims.push(tm => {
+    const u = (Math.sin(tm * .18 + ph) + 1) * .5;
+    a.position.x = start - range + u * range * 2;
+    a.rotation.y = 0;
+  });
+  return a;
+}
+function _worker(g, x, z, vest = 0xff7a00, ry = 0) { const w = sub(g, x, 0, z, ry);
+  const trouser = mat(0x303d49, .02, .9), boot = mat(0x171c20, .02, .95), vestMat = mat(vest, 0, .78);
+  C(w, .13, .78, trouser, -.1, .40, 0, 10); C(w, .13, .78, trouser, .1, .40, 0, 10);
+  B(w, .22, .12, .34, boot, -.1, .07, .06); B(w, .22, .12, .34, boot, .1, .07, .06);
+  C(w, .24, .7, vestMat, 0, 1.15, 0, 12);
+  B(w, .50, .055, .30, M.white, 0, 1.15, .0);
+  C(w, .065, .56, vestMat, .33, 1.15, 0, 10); C(w, .065, .56, vestMat, -.33, 1.15, 0, 10);
+  B(w, .12, .12, .12, boot, .33, .88, 0); B(w, .12, .12, .12, boot, -.33, .88, 0);
+  mk(w, new THREE.SphereGeometry(.14, 16, 12), M.skin, 0, 1.68, 0);
+  mk(w, new THREE.SphereGeometry(.17, 16, 10, 0, 6.28, 0, 1.57), M.yellow, 0, 1.72, 0);                                                  // hard hat
+  B(w, .26, .05, .2, M.glass, 0, 1.68, .1); B(w, .1, .06, .1, M.dark, .3, .03, .05);                                                       // safety glasses, gloves
+  const ph = Math.random() * 6; anims.push(tm => { w.position.y = Math.abs(Math.sin(tm * 2 + ph)) * .02; w.rotation.y = ry + Math.sin(tm * .5 + ph) * .4; }); return w; }
+function _forklift(g, x, z, ry = 0) { const f = sub(g, x, 0, z, ry);
+  B(f, 2.2, .7, 1.2, M.yellow, 0, .6, 0); B(f, .9, 1.2, 1.1, M.yellow, -.5, 1.5, 0).material = M.yellow; [[.7, .5], [.7, -.5], [-.7, .5], [-.7, -.5]].forEach(p => C(f, .3, .25, M.rubber, p[0], .3, p[1], 14).rotation.x = Math.PI / 2);
+  B(f, .12, 2.6, 1.0, M.dark, 1.2, 1.3, 0); B(f, 1.2, .08, .15, M.steel, 1.8, .2, .3); B(f, 1.2, .08, .15, M.steel, 1.8, .2, -.3);
+  B(f, .1, 1.3, .1, M.dark, -.9, 2.2, .45); B(f, .1, 1.3, .1, M.dark, -.9, 2.2, -.45); B(f, 1.1, .08, 1.1, M.dark, -.5, 2.85, 0);
+  const beacon = mk(f, new THREE.SphereGeometry(.1), M.glow, -.5, 2.95, 0); anims.push(tm => beacon.visible = Math.sin(tm * 8) > 0); return f; }
+function _pallet(g, x, z, rows = 3) { const p = sub(g, x, 0, z); B(p, 1.2, .15, 1, mat(0x9b7a4b, 0, .9), 0, .1, 0);
+  for (let l = 0; l < rows; l++) for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) B(p, .26, .2, .3, i % 2 ? M.cell : M.blue, -.45 + i * .3, .28 + l * .22, -.32 + j * .32);
+  B(p, 1.25, .02, 1.05, M.white, 0, .2 + rows * .22 + .05, 0).material = M.glass; return p; }
+function _bench(g, x, z, ry = 0, screen = true) { const b = sub(g, x, 0, z, ry); B(b, 2.4, .08, 1, M.steel, 0, .95, 0); [[-1.1, .4], [1.1, .4], [-1.1, -.4], [1.1, -.4]].forEach(p => B(b, .08, .95, .08, M.dark, p[0], .47, p[1]));
+  if (screen) { B(b, .7, .45, .05, M.dark, 0, 1.4, -.3); B(b, .62, .37, .02, M.screen, 0, 1.4, -.27); } B(b, .5, .2, .4, M.blue, .7, 1.1, .1); return b; }
+function _gantryFrame(g, x, z, w = 3, h = 2.8, ry = 0) { const f = sub(g, x, 0, z, ry); B(f, .2, h, .2, M.yellow, -w / 2, h / 2, 0); B(f, .2, h, .2, M.yellow, w / 2, h / 2, 0); B(f, w + .2, .25, .3, M.yellow, 0, h, 0); B(f, w * .8, .08, .08, M.glow, 0, h - .2, 0); return f; }
+function _bins(g, x, z) { [M.green, M.yellow, M.red].forEach((c, i) => { const b = sub(g, x + i * 1.5, 0, z); B(b, 1.2, .8, 1.2, c, 0, .4, 0); B(b, 1, .05, 1, M.dark, 0, .82, 0); }); }
+function _weldCell(g, x, z) {
+  const w = sub(g, x, 0, z);
+  B(w, 4, 3, 3, M.white, 0, 1.5, 0);
+  B(w, 1.6, 1.6, .045, M.glass, 0, 1.7, 1.525);
+  B(w, 4.1, .15, 3.1, M.yellow, 0, 3.05, 0);
+  // Interlocked safety fence perimeter and access gate.
+  const fence = mat(0xd5dadd, .25, .72);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    B(w, .055, 1.45, .055, fence, sx * 2.35, .73, sz * 1.85);
+  }
+  B(w, 4.7, .045, .045, fence, 0, 1.35, -1.85);
+  B(w, 4.7, .045, .045, fence, 0, .35, -1.85);
+  B(w, .045, 1.0, .045, M.yellow, 2.35, .55, 0);
+  const lamp = B(w, .06, .16, .06, M.glow, 1.75, 2.75, 1.45);
+  anims.push(tm => lamp.material.emissiveIntensity = .45 + .2 * Math.sin(tm * 2));
+  return w;
+}
+function _rack(g, x, z, ry = 0, mods = 10) {
+  const r = sub(g, x, 0, z, ry);
+  const rail = mat(0x68757e, .65, .5);
+  [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]].forEach(p => {
+    B(r, .065, 2.35, .065, rail, p[0] * 1.08, 1.2, p[1] * .94);
+    B(r, .10, .06, .10, M.steel, p[0] * 1.08, .08, p[1] * .94);
+  });
+  for (let i = 0; i < mods; i++) {
+    const y = .30 + i * Math.min(.19, 1.65 / Math.max(1, mods - 1));
+    B(r, .91, .135, .84, M.blue, 0, y, 0);
+    B(r, .78, .018, .025, M.dark, 0, y + .075, .435);
+    B(r, .12, .035, .025, M.screen, .30, y + .08, .438);
+  }
+  B(r, 1.02, .08, .94, rail, 0, 2.38, 0);
+  B(r, 1.02, .08, .94, rail, 0, .12, 0);
+  return r;
+}
+function _crane(g, span = 14, y = 8, track = 0) { const c = sub(g, 0, y, 0); B(c, span, .5, .4, M.yellow, 0, 0, -6); B(c, span, .5, .4, M.yellow, 0, 0, 6); const trolley = sub(c, 0, 0, 0);
+  B(trolley, .5, .5, 12, M.yellow, 0, 0, 0); const hook = sub(trolley, 0, -.5, 0); B(hook, .08, 3.2, .08, M.steel, 0, -1.6, 0); B(hook, .6, .25, .4, M.dark, 0, -3.3, 0);
+  anims.push(tm => { trolley.position.x = Math.sin(tm * .35 + track) * span * .3; hook.scale.y = .8 + .2 * Math.sin(tm * .7); }); return c; }
+function _cabinet(g, x, z, ry = 0, col = M.white, w = .9) { const c = sub(g, x, 0, z, ry); B(c, w, 2.1, .6, col, 0, 1.05, 0); B(c, w - .1, 1.9, .02, M.steel, 0, 1.05, .31);
+  B(c, .12, .3, .02, M.screen, -w / 4, 1.5, .32); mk(c, new THREE.SphereGeometry(.04), M.glow, w / 4, 1.8, .32); return c; }
+function _truck(g, x, z) { const t = sub(g, x, 0, z); B(t, 13, .35, 2.6, M.dark, 0, 1.1, 0); B(t, 2, 2.6, 2.5, M.blue, -7.5, 1.9, 0); [-5, 4.5, 5.8, 7.2].forEach(a => [1.1, -1.1].forEach(s => C(t, .55, .4, M.rubber, a - 1, .55, s * 1.05, 18).rotation.x = Math.PI / 2)); return t; }
+function _chiller(g, x, z, ry = 0) {
+  const h = sub(g, x, 0, z, ry), casing = mat(0xd5dadd, .12, .72);
+  B(h, 1.55, 1.25, 1.0, casing, 0, .68, 0);
+  B(h, 1.35, .78, .035, M.dark, 0, .68, .52);
+  for (let i = 0; i < 9; i++) B(h, .035, .68, .025, M.steel, -.58 + i * .145, .68, .55);
+  const guard = C(h, .34, .04, M.steel, 0, 1.34, 0, 24);
+  const fan = new THREE.Group(); h.add(fan);
+  for (let i = 0; i < 5; i++) {
+    const blade = B(fan, .11, .025, .29, M.blue, 0, 1.36, .14);
+    blade.rotation.y = i * Math.PI * 2 / 5;
+  }
+  fan.position.y = 0;
+  anims.push(tm => fan.rotation.y = tm * 1.8);
+  for (const sx of [-.55, .55]) for (const sz of [-.32, .32]) B(h, .12, .18, .12, M.dark, sx, .09, sz);
+  return h;
+}
+
+// ---------- BESS container (interior explorable). level: 0 empty shell … 6 fully equipped ----------
+function _container(g, level = 6, x = 0, z = 0) { const c = sub(g, x, .3, z); const L = 12.2, W = 2.44, H = 2.9;
+  B(c, L, .2, W, M.steel, 0, 0, 0);
+  const cutawayPanels = [];
+  const sideNear = B(c, L, H, .06, M.shell, 0, H / 2, W / 2); sideNear.userData.cutawayPanel = true; cutawayPanels.push(sideNear);
+  B(c, L, H, .06, M.shell, 0, H / 2, -W / 2);
+  const roofPanel = B(c, L, .06, W, M.shell, 0, H, 0); roofPanel.userData.cutawayPanel = true; cutawayPanels.push(roofPanel);
+  B(c, .06, H, W, M.shell, -L / 2, H / 2, 0);
+  B(c, .06, H, W, M.shell, L / 2, H / 2, 0);
+  c.userData.cutawayPanels = cutawayPanels;
+  [-1, 1].forEach(sy => [-1, 1].forEach(sz => { B(c, L, .12, .12, M.yellow, 0, sy > 0 ? H : 0, sz * W / 2); B(c, .12, H, .12, M.yellow, sy * L / 2, H / 2, sz * W / 2); }));
+  { const n = 40, im = new THREE.InstancedMesh(new THREE.BoxGeometry(.1, H - .3, .08), M.steel, n * 2), d = new THREE.Object3D(); let k = 0;
+    for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { d.position.set(-L / 2 + .3 + i * (L - .6) / (n - 1), H / 2, sd * (W / 2 + .03)); d.updateMatrix(); im.setMatrixAt(k++, d.matrix); } im.castShadow = true; c.add(im); }
+  B(c, L - .4, .08, .3, M.dark, 0, H - .3, 0);                                    // cable tray
+  // ISO corner castings, corrugated sidewall ribs and end-door hardware.
+  const corner = mat(0x6e7980, .55, .62), rib = mat(0xb5bec3, .22, .78);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    B(c, .18, .18, .18, corner, sx * (L / 2 - .09), .09, sz * (W / 2 - .09));
+    B(c, .18, .18, .18, corner, sx * (L / 2 - .09), H - .09, sz * (W / 2 - .09));
+  }
+  for (let i = 0; i < 36; i++) {
+    const xx = -L / 2 + .35 + i * (L - .7) / 35;
+    for (const sz of [-1, 1]) B(c, .035, H - .22, .035, rib, xx, H / 2, sz * (W / 2 + .035));
+  }
+  // Rear access doors, hinges and locking bars.
+  for (const sx of [-1, 1]) {
+    B(c, .045, H - .25, .045, corner, sx * (L / 2 - .13), H / 2, 0);
+    B(c, .035, H - .35, .035, corner, sx * (L / 2 - .20), H / 2, 0);
+    for (const yy of [.35, H - .35]) B(c, .10, .08, .08, M.steel, sx * (L / 2 - .10), yy, 0);
+  }
+  // Service-side ventilation and cooling intake louvers.
+  for (let row = 0; row < 5; row++) B(c, 1.15, .045, .025, M.dark, 4.8, .75 + row * .22, W / 2 + .055);
+  if (level >= 1) for (let i = 0; i < 7; i++) [-1, 1].forEach(s => rack(c, -3.6 + i * 1.05, s * .75, 0, 12).position.y = .1);
+  if (level >= 2) {
+    chiller(c, 5.2, .6);
+    B(c, L - 1, .06, .06, M.blue, 0, H - .5, .4);
+    B(c, L - 1, .06, .06, M.red, 0, H - .5, -.4);
+    for (let i = 0; i < 7; i++) {
+      C(c, .035, .72, M.blue, -3.6 + i * 1.05, 1.45, .46, 10).rotation.x = Math.PI / 2;
+      C(c, .035, .72, M.red, -3.6 + i * 1.05, 1.45, -.46, 10).rotation.x = Math.PI / 2;
+    }
+  }
+  if (level >= 3) { for (let i = 0; i < 4; i++) { mk(c, new THREE.SphereGeometry(.07), M.red, -4 + i * 2.5, H - .3, 0); } C(c, .17, 1, M.red, 5.5, .6, -.8, 12); C(c, .17, 1, M.red, 5.8, .6, -.8, 12); }
+  if (level >= 4) cabinet(c, 5.5, 0, 0, M.yellow, 1.3).position.y = .1;
+  if (level >= 5) { cabinet(c, -5.7, .6, Math.PI / 2, M.white); cabinet(c, -5.7, -.6, Math.PI / 2, M.white); }
+  if (level >= 6) { B(c, .05, .5, .8, M.screen, -5.9, 1.5, 0); }
+  return c; }
+
+// ---------- per-stage scenes (each 18×18 m zone, local origin = zone centre) ----------
+const SCENES = [
+  g => { truck(g, 0, -6.5); pallet(g, -5, -2); pallet(g, -3.4, -2); pallet(g, 2, 1); forklift(g, -1, 3, 1); worker(g, 3.5, -3); worker(g, -6, 3, 0xffd400); gantryFrame(g, 6, 5, 4); },
+  g => { gantryFrame(g, -2, 0, 2.6, 2.6, Math.PI / 2); gantryFrame(g, 2.5, 0, 2.6, 2.6, Math.PI / 2); pallet(g, -7, 3, 2); bench(g, 3, 4); robot(g, 5, -3); worker(g, 0, 3, 0xff7a00, Math.PI); },
+  g => { for (let i = 0; i < 3; i++) { const t = sub(g, -6 + i * 4, 0, -4); B(t, 3, 2.4, 1.4, M.white, 0, 1.2, 0); B(t, 2.6, .4, .05, M.screen, 0, 1.6, .73); } robot(g, -3, 3, M.blue); robot(g, 3, 3, M.blue); bins(g, -2, 6.5); worker(g, 6, -2); },
+  g => { conveyor(g, 0, 4, 14); robot(g, -3, 1); robot(g, 3, 1, M.blue); B(g, 3, .6, 2, M.steel, 7, 2, 7); worker(g, 6, 0); worker(g, -6, 7, 0xffd400); },
+  g => { weldCell(g, -4, -2); weldCell(g, 3, -2); robot(g, 0, 2, M.blue); bench(g, 6, 7); worker(g, -6, 5); },
+  g => { for (let i = 0; i < 3; i++) bench(g, -5 + i * 5, -3); robot(g, 6, 6); worker(g, -2, 0, 0xff7a00, Math.PI); },
+  g => { crane(g, 16, 8); for (let i = 0; i < 4; i++) rack(g, -6 + i * 2.5, -3, 0, 4 + i * 2); for (let i = 0; i < 3; i++) pallet(g, -6 + i * 2.2, 5, 2); worker(g, 4, 0); worker(g, 6, 3, 0xffd400); forklift(g, 6, 6, 2.5); },
+  g => { container(g, 0); crane(g, 18, 9); worker(g, 3, 4); worker(g, -3, -4, 0xffd400); },
+  g => { container(g, 1); crane(g, 18, 9, 1); rack(g, -7, 6, 0, 12); forklift(g, 6, 5, 2); worker(g, 0, 4); },
+  g => { container(g, 2); chiller(g, -7, 6); chiller(g, -5, 6); for (let i = 0; i < 6; i++) C(g, .06, 2, M.blue, -3 + i * .5, .8, 6.5).rotation.z = Math.PI / 2; worker(g, 3, 4); },
+  g => { container(g, 3); for (let i = 0; i < 3; i++) C(g, .22, 1.2, M.red, -6 + i * .7, .6, 6, 12); worker(g, 2, 4); worker(g, -2, -4, 0xffd400); },
+  g => { container(g, 4); cabinet(g, -6, 6, 0, M.yellow, 1.3); crane(g, 18, 9, 2); worker(g, 3, 4); },
+  g => { container(g, 5); bench(g, -6, 6); for (let i = 0; i < 3; i++) C(g, .5, .5, M.dark, -3 + i * 1.2, .25, 6.3, 14); worker(g, 0, 4); worker(g, 5, -4, 0xffd400); },
+  g => { container(g, 6); bench(g, -6, 6); cabinet(g, -3, 6); worker(g, 2, 4); },
+  g => { container(g, 6); bench(g, 6, 5); gantryFrame(g, -2, 0, 14, 4, Math.PI / 2); worker(g, 4, 4); worker(g, -4, 4, 0xffd400); },
+  g => { container(g, 6); const lb = sub(g, 7, 0, 5); B(lb, 3, 2, 1.4, M.dark, 0, 1, 0); chiller(g, 4, 6); bench(g, -6, 6); cabinet(g, 4, -6); worker(g, 0, 4); },
+  g => { container(g, 6); for (const s of [-1, 1]) B(g, 12.6, .05, 2.8, M.glass, 0, 1.8 + s * .02, 0); pallet(g, 7, 6, 2); worker(g, 3, 4); worker(g, -3, 4, 0xffd400); },
+  g => { truck(g, 0, -4); container(g, 6, 0, -4).position.y = 1.5; crane(g, 18, 10); forklift(g, 5, 5, 3); worker(g, -4, 4, 0xffd400); }
+];
+
+[[1, -5.5], [3, -7], [6, -7]].forEach(([i, z]) => { const f = SCENES[i]; SCENES[i] = g => { f(g); amr(g, z, 6); }; });
+// Exploded-view BESS display: layers stack in order
+function buildBessDisplay() { const g = new THREE.Group(); const layers = [];
+  const L = (fn, y) => { const s = new THREE.Group(); fn(s); g.add(s); layers.push({ s, y }); return s; };
+  L(s => { B(s, 12.2, .3, 2.44, M.steel, 0, 0, 0); }, 0);
+  L(s => { for (let i = 0; i < 7; i++) [-1, 1].forEach(k => rack(s, -3.6 + i * 1.05, k * .75, 0, 12)); }, 1);
+  L(s => { chiller(s, 5.2, .6); B(s, 11, .06, .06, M.blue, 0, .2, .4); B(s, 11, .06, .06, M.red, 0, .2, -.4); }, 2.6);
+  L(s => { cabinet(s, 5.5, 0, 0, M.yellow, 1.3); for (let i = 0; i < 3; i++) C(s, .17, 1, M.red, 4 + i * .5, .6, -.8, 12); }, 4.3);
+  L(s => { cabinet(s, -5.7, .6, 0, M.white); cabinet(s, -5.7, -.6, 0, M.white); B(s, 10, .08, .3, M.dark, 0, 1.5, 0); }, 6);
+  L(s => { B(s, 12.2, 2.9, 2.44, M.shell, 0, 1.45, 0); B(s, 12.3, .12, 2.5, M.yellow, 0, 2.95, 0); B(s, 12.3, .12, 2.5, M.yellow, 0, 0, 0); }, 8);
+  g.userData.layers = layers; layers.forEach(l => l.s.position.y = 0.3); return g; }
+
+// Procedural worker/flow carrier crate
+const crate = () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.9, .6, .7), M.cell); m.castShadow = true; return m; };
+
+const conveyor = glbWrap('conveyor', _conveyor);
+const robot = glbWrap('robot', _robot);
+const worker = glbWrap('worker', _worker);
+const forklift = glbWrap('forklift', _forklift);
+const pallet = glbWrap('pallet', _pallet);
+const bench = glbWrap('bench', _bench);
+const gantryFrame = glbWrap('gantryFrame', _gantryFrame);
+const bins = glbWrap('bins', _bins);
+const weldCell = glbWrap('weldCell', _weldCell);
+const rack = glbWrap('rack', _rack);
+const crane = glbWrap('crane', _crane);
+const cabinet = glbWrap('cabinet', _cabinet);
+const truck = glbWrap('truck', _truck);
+const chiller = glbWrap('chiller', _chiller);
+const container = glbWrap('container', _container);
+
+
+
+
+
+
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene(); { const k = document.createElement('canvas'); k.width = 4; k.height = 256; const q = k.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0b1118'); gr.addColorStop(.6, '#22313f'); gr.addColorStop(1, '#3b4f60'); q.fillStyle = gr; q.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; } scene.fog = new THREE.Fog(0x1a222b, 220, 420);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+const cam = new THREE.PerspectiveCamera(40, 1, .1, 800); cam.position.set(100, 85, 90);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI / 2 - .02; ctl.target.set(0, 0, -5); ctl.autoRotateSpeed = 1.2;
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .12, .35, .92)); composer.addPass(new OutputPass());
+
+// ---- lighting ----
+scene.add(new THREE.HemisphereLight(0xe3edf2, 0x53585b, .72));
+const sun = new THREE.DirectionalLight(0xfff5e8, 1.05); sun.position.set(50, 90, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 70, bottom: -70, near: 1, far: 260 }); sun.shadow.bias = -.0004; scene.add(sun);
+for (const z of [-22, 0, 22]) for (const px of [-30, 30]) { const sp = new THREE.SpotLight(0xfff5e8, 260, 48, .85, .8, 1.4); sp.position.set(px, 13, z); sp.target.position.set(px, 0, z); scene.add(sp, sp.target); }
+
+// ---- hall: procedural concrete floor, walls, columns, light fixtures ----
+const fc = document.createElement('canvas'); fc.width = fc.height = 512; const x = fc.getContext('2d');
+x.fillStyle = '#777d80'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? 255 : 0},${Math.random() < .5 ? 255 : 0},255,.03)`; x.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+x.strokeStyle = '#697176'; x.lineWidth = 2; x.strokeRect(0, 0, 512, 512);
+const ft = new THREE.CanvasTexture(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(12, 7); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(150, 86), new THREE.MeshStandardMaterial({ map: ft, roughness: .88, metalness: .025 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -5); floor.receiveShadow = true; scene.add(floor);
+for (const z of [-11, 11]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(150, 4), new THREE.MeshStandardMaterial({ color: 0x23282d, roughness: .4 })); w.rotation.x = -Math.PI / 2; w.position.set(0, .02, z); w.receiveShadow = true; scene.add(w);
+  for (const o of [-1.9, 1.9]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(150, .18), new THREE.MeshStandardMaterial({ color: 0xffd400, emissive: 0xffc400, emissiveIntensity: .5 })); l.rotation.x = -Math.PI / 2; l.position.set(0, .03, z + o); scene.add(l); } }
+const wallM = new THREE.MeshStandardMaterial({ color: 0xc9d1d8, roughness: .8 });
+const wall = (w, h, px, pz, ry) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .5), wallM); m.position.set(px, h / 2, pz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); };
+wall(150, 14, 0, -48, 0); wall(86, 14, -75, -5, Math.PI / 2);
+for (let i = -7; i <= 7; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.8, 14, .8), M.steel); c.position.set(i * 10, 7, -47.5); c.castShadow = true; scene.add(c); }
+for (let i = -3; i <= 3; i++) {
+  const z = -40 + i * 12;
+  const t = new THREE.Mesh(new THREE.BoxGeometry(150, .42, .5), M.steel); t.position.set(0, 14, z); scene.add(t);
+  // Repeated pitched roof trusses with diagonal web members; roof is intentionally cut away for visibility.
+  for (const x0 of [-72, -48, -24, 0, 24, 48, 72]) {
+    const ridge = new THREE.Vector3(x0, 14.1, z), left = new THREE.Vector3(x0 - 5, 12.2, z), right = new THREE.Vector3(x0 + 5, 12.2, z);
+    const beam = (a, b, radius = .075) => {
+      const dir = new THREE.Vector3().subVectors(b, a), mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dir.length(), 8), M.steel);
+      mesh.position.copy(a).add(b).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); mesh.castShadow = true; scene.add(mesh);
+    };
+    beam(ridge, left); beam(ridge, right); beam(left, right, .055);
+  }
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xe9edf0, emissive: 0xcbd7dc, emissiveIntensity: .42, roughness: .55 });
+  for (let j = -5; j <= 5; j++) {
+    const l = new THREE.Mesh(new THREE.BoxGeometry(3.4, .12, .34), lampMat);
+    l.position.set(j * 12, 13.35, z); scene.add(l);
+  }
+}
+// Roof skylight strips and translucent industrial clerestory glazing.
+const roofGlass = new THREE.MeshStandardMaterial({ color: 0x9eb6c2, roughness: .34, metalness: .05, transparent: true, opacity: .28, side: THREE.DoubleSide });
+for (const x0 of [-36, 0, 36]) {
+  const skylight = new THREE.Mesh(new THREE.BoxGeometry(8, .08, 76), roofGlass);
+  skylight.position.set(x0, 14.3, -5); scene.add(skylight);
+}
+// End wall and right-side wall complete the hall envelope while preserving an open cutaway camera side.
+wall(150, 14, 0, 38, 0);
+wall(86, 14, 75, -5, Math.PI / 2);
+// Loading bay shutter doors and dock bumpers on the front wall.
+for (let i = -2; i <= 2; i++) {
+  const x0 = i * 25;
+  B(scene, 8.2, 5.2, .22, M.dark, x0, 2.65, 37.72);
+  for (let k = 0; k < 9; k++) B(scene, 8.0, .035, .035, M.steel, x0, .35 + k * .55, 37.58);
+  B(scene, .32, .65, .28, M.rubber, x0 - 4.4, .35, 37.35);
+  B(scene, .32, .65, .28, M.rubber, x0 + 4.4, .35, 37.35);
+}
+// Marked pedestrian and material-handling aisles.
+const aislePaint = new THREE.MeshStandardMaterial({ color: 0xd7b83c, roughness: .9 });
+for (const z of [-31, -10, 11, 31]) {
+  for (let x0 = -68; x0 < 70; x0 += 4) {
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(2.0, .012, .075), aislePaint);
+    dash.position.set(x0, .035, z); scene.add(dash);
+  }
+}
+const pedestrian = new THREE.MeshStandardMaterial({ color: 0x3d8c72, roughness: .9 });
+for (const x0 of [-70, 70]) {
+  const walk = new THREE.Mesh(new THREE.BoxGeometry(2.2, .018, 72), pedestrian);
+  walk.position.set(x0, .025, -5); scene.add(walk);
+}
+
+// ---- stations: 18 zones in a serpentine flow ----
+const POS = []; const stageGroups = []; const pads = []; const labelOf = [];
+for (let i = 0; i < 18; i++) { const r = Math.floor(i / 6), c = i % 6; const px = (r % 2 ? 5 - c : c) * 20 - 50, pz = (r - 1) * 22; POS.push(new THREE.Vector3(px, 0, pz));
+  const g = new THREE.Group(); g.position.set(px, 0, pz); g.userData.stage = i; scene.add(g); stageGroups.push(g);
+  const col = [0x567487, 0x9a7447, 0x547b68, 0x6d6682][i < 3 ? 0 : i < 7 ? 1 : i < 14 ? 2 : 3];
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(17.6, .018, 17.6), new THREE.MeshStandardMaterial({ color: 0x747d82, roughness: .9, metalness: .02, transparent: true, opacity: .18 }));
+  pad.position.y = .012; pad.receiveShadow = true; g.add(pad); pads.push(pad);
+  const marking = new THREE.MeshStandardMaterial({ color: col, roughness: .82, metalness: 0 });
+  [[17.6, .055, 0, -8.8], [17.6, .055, 0, 8.8], [.055, 17.6, -8.8, 0], [.055, 17.6, 8.8, 0]].forEach(([w, d, ex, ez]) => {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(w, .012, d), marking); e.position.set(ex, .025, ez); g.add(e);
+  });
+  // Subtle station number plate mounted at the approach edge.
+  const stationPost = B(g, .08, 1.2, .08, M.steel, -8.2, .6, -8.2);
+  B(g, 1.15, .48, .06, M.dark, -8.2, 1.18, -8.18);
+  CUR = i; SCENES[i](g);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const k = cv.getContext('2d'); k.fillStyle = '#0c1218dd'; k.fillRect(0, 0, 512, 128); k.fillStyle = '#e8a317'; k.font = 'bold 54px sans-serif'; k.fillText(String(i + 1).padStart(2, '0'), 16, 80);
+  k.fillStyle = '#fff'; k.font = '28px sans-serif'; const words = STAGES[i].name.split(' '); k.fillText(words.slice(0, 3).join(' '), 100, 55); k.fillText(words.slice(3).join(' '), 100, 95);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(9, 2.25, 1); sp.position.set(0, 6, 8); sp.renderOrder = 9; g.add(sp); }
+
+
+// ---- BESS exploded display ----
+const bess = buildBessDisplay(); bess.position.set(0, 0, -40); scene.add(bess); let exploded = false;
+// ---- moving components between stations ----
+// ---- production flow: products are transformed at each stage and handed to the next ----
+const HAND = ['Raw cell pallets → lot-registered pallets to inspection', 'Registered pallets → inspected cell trays', 'Inspected cells → graded cells A/B/C', 'Graded cells → stacked battery modules', 'Modules → modules with welded copper busbars', 'Welded modules → modules with BMS boards', 'BMS modules → complete battery racks (sent on to container install)', 'Bare container → prepared container (insulation, cable trays)', 'Prepared container + racks → container with racks installed', 'Adds liquid cooling / HVAC to the container', 'Adds fire detection and suppression', 'Adds PCS cabinet and DC/AC cabling', 'Adds electrical cabinets and wiring', 'Adds EMS and communications → integrated BESS', 'Integrated BESS → safety-tested unit', 'Tested unit → FAT-certified unit', 'FAT-passed unit → packed, labelled unit', 'Packed unit → loaded on truck for dispatch'];
+const TAGA = ['Raw cell pallet', 'Received · lot registered', 'Inspected cell tray', 'Graded cells A / B / C', 'Battery module', 'Module + busbars', 'Module + BMS board', 'Battery rack → container'];
+const TAGB = ['Raw ISO container', 'Prepared container', '+ Battery racks', '+ Liquid cooling', '+ Fire suppression', '+ PCS', '+ Cabinets & wiring', '+ EMS · integrated BESS', 'Safety tested ✓', 'FAT passed ✓', 'Packed for transport', 'Dispatched'];
+const sc = [0x2f6fd0, 0x2fd0ff, 0xe03030, 0xf2b01e, 0xeeeeee, 0x2fd06a].map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .5 }));
+function formA(st) { const g = new THREE.Group();
+  if (st <= 1) { pallet(g, 0, 0, 3); if (st === 1) B(g, .5, .35, .03, M.green, 0, 1.0, .62); }
+  else if (st <= 3) { B(g, 1.5, .1, 1.1, M.steel, 0, .05, 0); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const c = cellP(); c.position.set(-.62 + i * .25, .1, -.32 + j * .32); g.add(c); }
+    if (st === 3) [M.green, M.yellow, M.red].forEach((m, j) => B(g, 1.4, .03, .08, m, 0, .62, -.32 + j * .32)); }
+  else if (st <= 6) { const m = modP(12, st >= 5); m.scale.setScalar(1.4); g.add(m); if (st === 6) { const p = pcb(); p.position.set(0, .8, 0); p.scale.setScalar(1.3); g.add(p); } }
+  else rack(g, 0, 0, 0, 12);
+  return g; }
+function formB(st) { const g = new THREE.Group(); B(g, 12.2, 2.9, 2.44, M.white, 0, 1.6, 0); B(g, 12.3, .14, 2.5, M.yellow, 0, 3.1, 0); B(g, 12.3, .14, 2.5, M.yellow, 0, .14, 0);
+  for (let k = 0; k < Math.max(0, Math.min(st - 1, 6)); k++) for (const sd of [-1, 1]) B(g, 10.5, .2, .05, sc[k], 0, .7 + k * .38, sd * 1.24);
+  if (st >= 8) for (const sd of [-1, 1]) B(g, .7, .7, .05, M.green, -5, 2.3, sd * 1.24);
+  if (st >= 9) for (const sd of [-1, 1]) B(g, .7, .7, .05, M.yellow, -4, 2.3, sd * 1.24);
+  if (st >= 10) B(g, 12.5, 3.1, 2.6, M.glass, 0, 1.6, 0); return g; }
+const cars = [], sstep = x => x * x * (3 - 2 * x), cl = (x, a, b) => Math.max(a, Math.min(b, x));
+function mkCar(kind, j0) { const root = new THREE.Group(); scene.add(root); const form = new THREE.Group(), plat = new THREE.Group(), tg = new THREE.Group(), cable = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 6), M.dark);
+  B(plat, 2.4, .22, 1.4, M.kgrey, 0, -.2, 0); B(plat, 2.4, .08, 1.4, M.korange, 0, -.04, 0); root.add(form, plat, tg, cable);
+  const c = { kind, route: kind === 'A' ? [0, 1, 2, 3, 4, 5, 6, 8] : [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], j: j0, state: j0, phase: 'dwell', t: Math.random() * 2, swapped: false, wait: 0, pop: 0, root, form, plat, tg, cable, cache: {}, tags: {} }; cars.push(c); show(c); return c; }
+function show(c) { const A = c.kind === 'A'; Object.values(c.cache).forEach(o => o.visible = false); Object.values(c.tags).forEach(o => o.visible = false);
+  if (!c.cache[c.state]) { const f = (A ? formA : formB)(c.state); if (!A) f.scale.setScalar(.4); c.form.add(f); c.cache[c.state] = f; }
+  if (!c.tags[c.state]) { const t = new THREE.Group(); tag(t, (A ? TAGA : TAGB)[c.state], 0, 0, 0); t.position.y = A ? 3.3 : 2.0; c.tg.add(t); c.tags[c.state] = t; }
+  c.cache[c.state].visible = c.tags[c.state].visible = true; }
+// conveyor network for the cell-to-rack stream: dock -> zones 1..6 -> U-turn -> rack line -> container bay 9
+const BZ = [7, 0, 1, -2, 4, 3], W = [{ x: -59, z: -15, st: -1 }];
+for (let k = 0; k < 6; k++) { W.push({ x: POS[k].x, z: -22 + BZ[k], st: k }); if (k < 5) { const gx = POS[k].x + 10; W.push({ x: gx, z: -22 + BZ[k], st: -1 }, { x: gx, z: -22 + BZ[k + 1], st: -1 }); } }
+W.push({ x: 62, z: -22 + BZ[5], st: -1 }, { x: 62, z: 8, st: -1 }, { x: POS[6].x, z: 8, st: 6 }, { x: POS[8].x, z: 8, st: 7 });
+const CL = [0], ST = [];
+W.forEach((w, i) => { if (i) { const a = W[i - 1]; CL[i] = CL[i - 1] + Math.hypot(w.x - a.x, w.z - a.z); const len = CL[i] - CL[i - 1]; if (len > .01) conveyor(scene, (a.x + w.x) / 2, (a.z + w.z) / 2, len, Math.abs(w.x - a.x) > Math.abs(w.z - a.z) ? 0 : Math.PI / 2); } if (w.st >= 0) ST[w.st] = CL[i]; });
+function pointAt(s) { let i = 1; while (i < W.length - 1 && s > CL[i]) i++; const a = W[i - 1], b = W[i], u = cl((s - CL[i - 1]) / Math.max(.01, CL[i] - CL[i - 1]), 0, 1); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, rot: Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? 0 : Math.PI / 2 }; }
+// roller transfer rails carrying the container between bays
+const hop = j => { const h = POS[j], n = POS[j + 1], dx = n.x - h.x, dz = n.z - h.z, L = Math.hypot(dx, dz), d = { x: dx / L, z: dz / L }, off = Math.abs(dx) > Math.abs(dz) ? 8.6 : 4;
+  return { p0: { x: h.x + d.x * off, z: h.z + d.z * off }, p1: { x: n.x - d.x * off, z: n.z - d.z * off }, rot: Math.abs(dx) > Math.abs(dz) ? 0 : Math.PI / 2 }; };
+for (let j = 7; j < 17; j++) { const q = hop(j), len = Math.hypot(q.p1.x - q.p0.x, q.p1.z - q.p0.z); conveyor(scene, (q.p0.x + q.p1.x) / 2, (q.p0.z + q.p1.z) / 2, len + 1, q.rot); }
+function stepCar(c, dt, tm) { const A = c.kind === 'A', D = 5.2; let y = .95, mul = 1, vis = true, p = { x: 0, z: 0, rot: 0 };
+  if (A) {
+    if (c.phase === 'dwell') { c.t += dt; p = pointAt(ST[c.k]); if (!c.swapped && c.t > D / 2) { c.swapped = true; c.state = c.k + 1; show(c); c.pop = .6; } if (c.t >= D) { c.phase = 'move'; c.swapped = false; } }
+    else if (c.phase === 'move') { c.s += 2.6 * dt; const tg = ST[c.k + 1]; if (c.s >= tg) { c.s = tg; c.k++; c.t = 0; c.swapped = false; c.phase = c.k === 7 ? 'end' : 'dwell'; } p = pointAt(c.s); }
+    else if (c.phase === 'end') { c.t += dt; p = pointAt(ST[7]); mul = Math.max(0, 1 - c.t / .8); y = .95 + c.t * 4; if (c.t > .8) { c.k = -1; c.s = 0; c.state = 0; show(c); c.phase = 'wait'; c.t = 0; c.wait = 1 + Math.random() * 2; } }
+    else if (c.phase === 'wait') { c.t += dt; vis = false; p = pointAt(0); if (c.t > c.wait) { c.phase = 'spawn'; c.t = 0; } }
+    else { c.t += dt; mul = Math.min(1, c.t / .6); p = pointAt(0); if (c.t > .6) { c.phase = 'move'; c.t = 0; } }
+  } else {
+    const R = c.route, q = c.j < R.length - 1 ? hop(R[c.j]) : null;
+    if (c.phase === 'dwell') { c.t += dt; vis = false; if (!c.swapped && c.t > D / 2) { c.swapped = true; c.state = c.j + 1; show(c); c.pop = .6; } if (c.t >= D) { c.t = 0; c.swapped = false; c.phase = q ? 'travel' : 'end'; } }
+    else if (c.phase === 'travel') { c.t += dt; const L = Math.hypot(q.p1.x - q.p0.x, q.p1.z - q.p0.z), T = Math.max(3.2, L / 1.6), u = Math.min(1, c.t / T); p = { x: q.p0.x + (q.p1.x - q.p0.x) * u, z: q.p0.z + (q.p1.z - q.p0.z) * u, rot: q.rot }; mul = Math.min(1, c.t / .5) * Math.min(1, (T - c.t) / .5); if (c.t >= T) { c.j++; c.t = 0; c.phase = 'dwell'; } }
+    else if (c.phase === 'end') { c.t += dt; vis = false; if (c.t > .7) { c.j = 0; c.state = 0; show(c); c.phase = 'wait'; c.t = 0; c.wait = 1.5 + Math.random() * 3; } }
+    else { c.t += dt; vis = false; if (c.t > c.wait) { c.phase = 'dwell'; c.t = 0; c.swapped = false; } }
+  }
+  const pu = Math.max(c.pop, 0); c.pop -= dt; c.root.visible = vis && mul > .02; c.root.position.set(p.x, y, p.z); c.root.rotation.y = p.rot; c.root.scale.setScalar(Math.max(.001, mul * (1 + .35 * pu / .6)));
+  c.plat.visible = false; c.cable.visible = false; }
+[0, 1, 2, 4, 5].forEach(j => { const c = mkCar('A', j); c.k = j; c.s = ST[j]; }); [0, 4, 8].forEach(j => mkCar('B', j));
+let lastT = 0; anims.push(tm => { const dt = Math.min(.1, tm - lastT); lastT = tm; cars.forEach(c => stepCar(c, dt, tm)); });
+
+// ---- camera & state ----
+let cur = 0, playing = false, timer = null, stepT = null, step = 0;
+const fly = (p, t, d = 1.6) => { gsap.to(cam.position, { x: p.x, y: p.y, z: p.z, duration: d, ease: 'power2.inOut' }); gsap.to(ctl.target, { x: t.x, y: t.y, z: t.z, duration: d, ease: 'power2.inOut' }); };
+const VIEWS = { iso: [[100, 85, 90], [0, 0, -5]], top: [[0, 160, .1], [0, 0, -5]], side: [[0, 22, 130], [0, 3, -5]] };
+const view = k => { document.body.classList.remove('inside'); fly(new THREE.Vector3(...VIEWS[k][0]), new THREE.Vector3(...VIEWS[k][1])); };
+function render(i) { const s = STAGES[i];
+  $('info').innerHTML = `<h2>${i + 1}. ${s.name}</h2><p>${s.purpose}</p><h4>Input materials</h4><p>${s.input}</p><h4>Machinery</h4><p>${s.mach}</p><h4>Output</h4><p>${s.output}</p><h4>Product hand-off</h4><p>${HAND[i]}</p><h4>Quality checks</h4><p>${s.qc}</p><h4>Workflow</h4><ul>${s.flow.map((f, j) => `<li class="${j === step ? 'cur' : ''}">${f}</li>`).join('')}</ul><h4>नैरेशन</h4><p lang="hi" style="color:#cfe3f1">${STORY.stages[i]}</p>`;
+  [...$('nav').children].forEach((d, j) => { d.className = j === i ? 'on' : j < i ? 'done' : ''; }); $('fill').style.width = (i + 1) / 18 * 100 + '%'; $('pct').textContent = `${i + 1}/18`; }
+function go(i, d) {
+  if (insideMode) {
+    stageGroups[cur].traverse(o => { if (o.userData.cutawayPanel) o.visible = true; });
+    insideMode = false; $('inside').classList.remove('on');
+  }
+  cur = (i + 18) % 18; step = 0; const p = POS[cur];
+  fly(new THREE.Vector3(p.x + 13, 11, p.z + 15), new THREE.Vector3(p.x, 1.5, p.z), d); render(cur); narrate(cur);
+}
+let insideMode = false;
+function inside() {
+  insideMode = !insideMode;
+  stageGroups[cur].traverse(o => {
+    if (o.userData.cutawayPanel) o.visible = !insideMode;
+  });
+  $('inside').classList.toggle('on', insideMode);
+  if (!insideMode) { go(cur, 1.4); return; }
+  const p = POS[cur], y = cur === 17 ? 3.1 : 1.7;
+  fly(new THREE.Vector3(p.x - 5.3, y, p.z - (cur === 17 ? 4 : 0)), new THREE.Vector3(p.x + 4, y - .2, p.z - (cur === 17 ? 4 : 0)), 2);
+}
+function tick() { clearTimeout(stepT); if (!playing) return; const n = STAGES[cur].flow.length;
+  if (voiceOn && speechOK && hiVoices.length) { step = (step + 1) % n; render(cur); stepT = setTimeout(tick, 1800); return; }
+  step = (step + 1) % (n + 1);
+  if (step === n) { go(cur + 1); step = 0; } render(cur); stepT = setTimeout(tick, step === 0 ? 2800 : 1800); }
+const setPlay = v => { playing = v; $('play').textContent = v ? '⏸' : '▶'; clearTimeout(stepT); if (v) { introPending = (cur === 0); stepT = setTimeout(tick, 1800); narrate(cur); } else { stopSpeech(); } };
+
+// =====================================================================
+// HINDI STORYTELLING NARRATOR (Web Speech API)  -  "नन्हा चिंगारी" की कहानी
+// =====================================================================
+const STORY = {
+intro: "एक ऐसी दुनिया में… जहाँ बिजली ही सबसे बड़ी ताक़त है… एक फैक्टरी। अठारह पड़ाव। और एक मिशन। कच्चे माल को… एक विशाल बैटरी एनर्जी स्टोरेज सिस्टम में बदलना। ये है… यूटेक्स न्यू एनर्जी की, बी ई एस एस फैक्टरी।",
+stages: [
+"पड़ाव नंबर एक। रॉ मटेरियल रिसीविंग। सब कुछ शुरू होता है… फैक्टरी के गेट पर। एक भारी ट्रक रुकता है। फोर्कलिफ्ट हरकत में आती हैं। सेल, बसबार, पी सी बी, स्टील फ्रेम, हर चीज़ पर लगता है बारकोड। हर पुर्ज़े की पहचान दर्ज होती है… क्योंकि यहाँ कुछ भी अनजान नहीं।",
+"पड़ाव नंबर दो। इनकमिंग क्वालिटी इंस्पेक्शन। लेकिन हर माल को अंदर जाने की इजाज़त नहीं मिलती। स्कैनर चलते हैं। वोल्टेज नापा जाता है। इंटरनल रेज़िस्टेंस की पड़ताल होती है। हर माप, बारीकी से परखा जाता है। जो खरा उतरा… वो आगे बढ़ा। जो नहीं… वो बाहर।",
+"पड़ाव नंबर तीन। सेल सॉर्टिंग और ग्रेडिंग। अब शुरू होती है छँटाई की जंग। हर सेल को चार्ज किया जाता है… डिस्चार्ज किया जाता है। क्षमता, सिर्फ़ आधे प्रतिशत के फ़र्क़ तक परखी जाती है। रोबोट की बाँह हरकत में आती है… और हर सेल अपने ग्रेड के डिब्बे में जा गिरता है। ए… बी… या सी।",
+"पड़ाव नंबर चार। बैटरी मॉड्यूल असेंबली। बावन सेल। एक कतार। रोबोट गोंद लगाता है… सेल एक-एक कर जमते जाते हैं। फिर आता है प्रेस। दबाव बिल्कुल सही। पट्टियाँ कस जाती हैं। दोनों सिरों पर लगती हैं एंड प्लेट। और जन्म लेता है… बैटरी मॉड्यूल।",
+"पड़ाव नंबर पाँच। बसबार और इलेक्ट्रिकल कनेक्शन। अब वक़्त है जोड़ने का। बसबार अपनी जगह लेती है। और लेज़र की रोशनी… चीरती है हवा को। हर टर्मिनल पर वेल्ड। कैमरे की निगाह, हर जोड़ पर। एक कमज़ोर जोड़… और पूरा मॉड्यूल बेकार। इसलिए यहाँ कोई समझौता नहीं।",
+"पड़ाव नंबर छह। बी एम एस इंटीग्रेशन। अब इस मॉड्यूल को चाहिए… एक दिमाग़। बी एम एस बोर्ड लगता है। तार जुड़ते हैं। फर्मवेयर लोड होता है। और स्क्रीन पर ज़िंदा हो उठता है, हर सेल का वोल्टेज, हर सेल का तापमान। अब ये बैटरी सिर्फ़ ताक़तवर नहीं… समझदार भी है।",
+"पड़ाव नंबर सात। बैटरी रैक असेंबली। मॉड्यूल मिलते हैं… और बनता है रैक। ओवरहेड क्रेन भारी मॉड्यूल को उठाती है, और फ्रेम में उतारती है। सीरीज़ कनेक्शन। रैक बी एम एस। और डी सी सुरक्षा बॉक्स। हाई-पॉट टेस्ट में हर इन्सुलेशन की परीक्षा। नतीजा? ढाई सौ से चार सौ किलोवाट-आवर की ताक़त।",
+"पड़ाव नंबर आठ। कंटेनर प्रिपरेशन। इसी बीच… एक और मिशन। एक खाली लोहे का कंटेनर। वेल्डिंग की जाँच। इन्सुलेशन। केबल ट्रे। और पेंट। फिर लीक टेस्ट, ताकि बारिश की एक बूँद भी अंदर न जा सके। ये कंटेनर… बनेगा इस ताक़त का किला।",
+"पड़ाव नंबर नौ। बैटरी रैक इंस्टॉलेशन। अब आता है सबसे भारी पल। गैन्ट्री क्रेन रैक को हवा में उठाती है। कंटेनर का दरवाज़ा खुलता है। रैक धीरे-धीरे अंदर सरकता है। लेज़र से सीध मिलती है। बोल्ट कसते हैं। और डी सी बसबार जुड़ जाते हैं।",
+"पड़ाव नंबर दस। थर्मल मैनेजमेंट इंस्टॉलेशन। गर्मी… बैटरी की सबसे बड़ी दुश्मन। इसलिए लगता है चिलर। पाइप बिछते हैं। मैनिफोल्ड से जुड़ते हैं। प्रेशर टेस्ट होता है। और कूलेंट बहने लगता है। बाहर चाहे आग बरसे… अंदर तापमान रहेगा, बीस से तीस डिग्री।",
+"पड़ाव नंबर ग्यारह। फायर डिटेक्शन और सप्रेशन। उम्मीद यही है कि इनकी कभी ज़रूरत न पड़े… पर तैयारी पूरी है। धुएँ और गैस के सेंसर। बुझाने वाली गैस के सिलेंडर। हर कोने की ओर तने नोज़ल। और कंट्रोल पैनल, जो एक पल में फ़ैसला ले सके। अगर कभी चिंगारी उठी… तो ये रक्षक उसे वहीं ख़त्म कर देंगे।",
+"पड़ाव नंबर बारह। पी सी एस इंस्टॉलेशन। बैटरी में बिजली डी सी है। पर दुनिया चलती है ए सी पर। यहाँ आता है पी सी एस, पावर कन्वर्ज़न सिस्टम। दोनों तरफ़ बिजली बदलने वाला जादूगर। कैबिनेट उठती है… अपनी जगह बैठती है। और डी सी व ए सी केबल जुड़ते हैं, पोलैरिटी की जाँच के साथ।",
+"पड़ाव नंबर तेरह। इलेक्ट्रिकल कैबिनेट और वायरिंग इंटीग्रेशन। अब बारी है… नसों की। कंटेनर के अंदर बिछता है तारों का जाल। पैनल लगते हैं। पावर केबल खिंचते हैं। कंट्रोल लूप जुड़ते हैं। हर तार पर लेबल। हर क्रिंप की खिंचाई का टेस्ट। और सब कुछ, नक़्शे से मिलान।",
+"पड़ाव नंबर चौदह। ई एम एस और कम्युनिकेशन इंटीग्रेशन। अब इस मशीन को… बोलना सिखाना है। ई एम एस कंट्रोलर। नेटवर्क स्विच। फाइबर और ईथरनेट। कॉन्फ़िगरेशन लोड होता है… और स्काडा से कनेक्शन जुड़ता है। दूर बैठा ऑपरेटर… अब इसकी हर साँस सुन सकता है।",
+"पड़ाव नंबर पंद्रह। इलेक्ट्रिकल और सेफ्टी टेस्टिंग। बिजली चालू करने से पहले… आख़िरी चेतावनी। इन्सुलेशन टेस्ट, कम से कम एक मेगा-ओम। अर्थ टेस्ट। हाई-पॉट टेस्ट। और फिर… इमरजेंसी स्टॉप। एक बटन… और सब कुछ थम जाता है। जो सुरक्षित नहीं… वो आगे नहीं बढ़ेगा।",
+"पड़ाव नंबर सोलह। फैक्ट्री एक्सेप्टेंस टेस्टिंग। और अब… वो पल। सिस्टम पहली बार जाग उठता है। ग्रिड सिम्युलेटर के सामने चार्ज… डिस्चार्ज। क्षमता। कार्यक्षमता। रिस्पांस टाइम। यहाँ तक कि जानबूझकर पैदा की गई ख़राबियाँ। जो इस आग से गुज़रा… वही ग्राहक तक पहुँचेगा।",
+"पड़ाव नंबर सत्रह। फाइनल इंस्पेक्शन और पैकेजिंग। सफ़र की तैयारी। निरीक्षक हर कोने को परखते हैं। कहीं कोई खरोंच? कोई डेंट? शॉक लॉगर लगते हैं। सील लगती है। कंटेनर लपेटा जाता है। दस्तावेज़ और टैग तैयार। अब ये सिर्फ़ एक मशीन नहीं… ये एक वादा है।",
+"पड़ाव नंबर अठारह। फिनिश्ड गुड्स और डिस्पैच। और फिर… विदाई। क्रेन कंटेनर को आसमान की ओर उठाती है। ट्रेलर पर उतारती है। पट्टे कसे जाते हैं। वज़न और कागज़ात की जाँच। इंजन गरजता है… और ट्रक निकल पड़ता है। मंज़िल? एक ऐसी जगह… जहाँ अँधेरा हारने वाला है।"
+],
+outro: "कच्चे माल से… बिजली के किले तक। अठारह पड़ाव। हज़ारों सेल। और एक ऐसी दुनिया… जो कभी नहीं रुकती। यूटेक्स न्यू एनर्जी। ताक़त… जो टिकती है।"
+};
+
+let voiceOn = true, narrating = false, narrToken = 0, hiVoices = [], voiceName = null, keepAlive = null, introPending = false;
+const speechOK = 'speechSynthesis' in window;
+
+function loadVoices() {
+  if (!speechOK) return;
+  const all = speechSynthesis.getVoices();
+  hiVoices = all.filter(v => /^hi/i.test(v.lang) || /hindi|हिन्दी|हिंदी/i.test(v.name));
+  const sel = $('vsel'); if (!sel) return;
+  if (!hiVoices.length) { sel.innerHTML = '<option>No Hindi voice found</option>'; return; }
+  if (!voiceName || !hiVoices.some(v => v.name === voiceName)) {
+    const pref = hiVoices.find(v => /madhur|prabhat|hemant|male/i.test(v.name)) || hiVoices.find(v => /google/i.test(v.name)) || hiVoices[0];
+    voiceName = pref.name;
+  }
+  sel.innerHTML = hiVoices.map(v => `<option value="${v.name}" ${v.name === voiceName ? 'selected' : ''}>${v.name}</option>`).join('');
+}
+if (speechOK) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function stopSpeech() { narrToken++; narrating = false; clearInterval(keepAlive); if (speechOK) speechSynthesis.cancel(); }
+
+// speak text sentence-by-sentence (avoids Chrome cutting off long utterances)
+function speakHindi(text, onDone) {
+  const my = ++narrToken; narrating = true;
+  const parts = text.match(/[^।!?]+[।!?]?/g).map(s => s.trim()).filter(Boolean);
+  const voice = hiVoices.find(v => v.name === voiceName);
+  let i = 0;
+  clearInterval(keepAlive);
+  keepAlive = setInterval(() => { if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); speechSynthesis.resume(); } }, 12000);
+  const next = () => {
+    if (my !== narrToken) return;                       // stale (user moved on)
+    if (i >= parts.length) { narrating = false; clearInterval(keepAlive); onDone && onDone(); return; }
+    const u = new SpeechSynthesisUtterance(parts[i++]);
+    if (voice) u.voice = voice;
+    u.lang = 'hi-IN'; u.rate = 0.82; u.pitch = 0.7; u.volume = 1;
+    u.onend = () => setTimeout(next, 380);              // small storyteller pause
+    u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') return; setTimeout(next, 100); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+
+function narrate(i) {
+  if (!voiceOn || !speechOK) return;
+  stopSpeech();
+  const text = (introPending && i === 0 ? STORY.intro + ' ' : '') + STORY.stages[i];
+  introPending = false;
+  setTimeout(() => {
+    speakHindi(text, () => {
+      if (!playing) return;
+      if (i === 17) { speakHindi(STORY.outro, () => setPlay(false)); }
+      else go(i + 1);
+    });
+  }, 120);
+}
+
+$('voice').onclick = e => {
+  voiceOn = !voiceOn;
+  e.target.classList.toggle('on', voiceOn);
+  e.target.textContent = voiceOn ? '🎙 नैरेटर: ON' : '🎙 नैरेटर: OFF';
+  if (voiceOn) narrate(cur); else stopSpeech();
+};
+$('vsel').onchange = () => { voiceName = $('vsel').value; if (voiceOn) narrate(cur); };
+$('replay').onclick = () => { if (voiceOn) narrate(cur); };
+
+
+// ---- UI ----
+STAGES.forEach((s, i) => { const d = document.createElement('div'); d.textContent = `${i + 1}. ${s.name}`; d.onclick = () => go(i); $('nav').appendChild(d); });
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
+$('rot').onclick = e => e.target.classList.toggle('on', ctl.autoRotate = !ctl.autoRotate);
+$('inside').onclick = inside; $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1); $('play').onclick = () => setPlay(!playing);
+$('exp').onclick = e => { exploded = !exploded; e.target.classList.toggle('on', exploded);
+  bess.userData.layers.forEach(l => gsap.to(l.s.position, { y: exploded ? l.y * 1.9 + .3 : .3, duration: 1.4, ease: 'power2.inOut' }));
+  fly(new THREE.Vector3(exploded ? 24 : 18, exploded ? 14 : 8, -22), new THREE.Vector3(0, exploded ? 8 : 1.5, -40)); };
+$('pres').onclick = () => { document.body.classList.toggle('present'); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen(); setPlay(true); go(cur); };
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); } if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+const ray = new THREE.Raycaster(); let down = null; const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), cam);
+  const h = ray.intersectObjects(stageGroups, true)[0]; if (h) { let o = h.object; while (o && o.userData.stage === undefined) o = o.parent; if (o) { go(o.userData.stage); setPlay(false); } } });
+function size() { renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
+const clock = new THREE.Clock(); renderer.setAnimationLoop(() => { const t = clock.getElapsedTime(); anims.forEach(f => f(t)); ctl.update(); composer.render(); });
+cam.position.set(165, 125, 155); gsap.to(cam.position, { x: 118, y: 92, z: 112, duration: 4, ease: 'power2.out' });
+
+setTimeout(() => { if (speechOK && !hiVoices.length) { const w = document.createElement('div'); w.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#0c1218ee;border:1px solid #e8a317;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font-size:13px;max-width:90vw;text-align:center'; w.textContent = 'Hindi voice not found on this device. Use Chrome/Edge (Google हिन्दी / Microsoft Madhur) - the story text is still shown in the side panel.'; document.body.appendChild(w); setTimeout(() => w.remove(), 9000); } }, 2500);
+render(0); setTimeout(() => { $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 700); }, 400);
+
+</script></body></html>

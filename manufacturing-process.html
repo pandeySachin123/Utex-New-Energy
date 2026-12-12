@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lithium-Ion Battery Manufacturing Process — Technical Schematic</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter & JetBrains Mono Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Clean Light Technical Blueprint Grid Background */
+        body {
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #0f172a;
+        }
+
+        /* Crisp Mechanical & Process Animations */
+        @keyframes spinBlade {
+            0% { transform: scaleX(1); }
+            50% { transform: scaleX(0.18); }
+            100% { transform: scaleX(1); }
+        }
+        .animate-impeller {
+            animation: spinBlade 0.75s infinite ease-in-out;
+        }
+
+        @keyframes flowStream {
+            to { stroke-dashoffset: -20; }
+        }
+        .animate-flow {
+            stroke-dasharray: 5 5;
+            animation: flowStream 0.85s linear infinite;
+        }
+        .animate-flow-fast {
+            stroke-dasharray: 7 4;
+            animation: flowStream 0.55s linear infinite;
+        }
+
+        @keyframes vaporFloat {
+            0% { transform: translateY(3px); opacity: 0; }
+            45% { opacity: 1; }
+            100% { transform: translateY(-11px); opacity: 0; }
+        }
+        .animate-vapor-1 { animation: vaporFloat 1.6s infinite ease-out; }
+        .animate-vapor-2 { animation: vaporFloat 1.6s infinite ease-out 0.5s; }
+        .animate-vapor-3 { animation: vaporFloat 1.6s infinite ease-out 1.0s; }
+
+        @keyframes rotateRoller {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-roller-cw {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: rotateRoller 2.6s linear infinite;
+        }
+        .animate-roller-ccw {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: rotateRoller 2.6s linear infinite reverse;
+        }
+
+        @keyframes laserPulse {
+            0%, 100% { opacity: 0.3; stroke-width: 1.5; }
+            50% { opacity: 1; stroke-width: 3.5; }
+        }
+        .animate-laser {
+            animation: laserPulse 0.55s infinite alternate;
+        }
+
+        @keyframes dripDrop {
+            0% { transform: translateY(0); opacity: 0; }
+            25% { opacity: 1; }
+            85% { transform: translateY(16px); opacity: 1; }
+            100% { transform: translateY(20px); opacity: 0; }
+        }
+        .animate-drip {
+            animation: dripDrop 1.2s infinite ease-in;
+        }
+
+        @keyframes xrayScan {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(46px); }
+        }
+        .animate-xray {
+            animation: xrayScan 2s infinite ease-in-out;
+        }
+
+        @keyframes ledBlink {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+        .animate-led {
+            animation: ledBlink 1.3s infinite ease-in-out;
+        }
+
+        @keyframes pressStack {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(4px); }
+        }
+        .animate-stack {
+            animation: pressStack 1.8s infinite ease-in-out;
+        }
+
+        /* Step Card States */
+        .step-card {
+            background-color: #ffffff;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.12);
+        }
+        .step-card.active-step {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), 0 12px 24px -6px rgba(37, 99, 235, 0.18);
+            transform: scale(1.015);
+            z-index: 20;
+        }
+        .step-card.dimmed-step {
+            opacity: 0.55;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- ========================================================================= -->
+    <!-- TOP HEADER & INTERACTIVE PROCESS CONTROLS                                 -->
+    <!-- ========================================================================= -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-[1620px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            
+            <!-- Title & Subtitle -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="2" y="7" width="18" height="10" rx="2"></rect>
+                        <line x1="22" y1="10.5" x2="22" y2="13.5" stroke-linecap="round"></line>
+                        <path d="M11.5 9.5l-2.5 3h4l-2.5 3" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+                        LITHIUM-ION BATTERY MANUFACTURING PROCESS
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">
+                        Interactive 11-Step Schematic • Front-End Fabrication → Middle-End Assembly → Back-End Finishing
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls Toolbar -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                
+                <!-- Stage Filter Buttons -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group">
+                    <button onclick="filterStage('all')" id="btn-stage-all" class="stage-filter-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-blue-700 shadow-sm transition">
+                        All Stages
+                    </button>
+                    <button onclick="filterStage('frontend')" id="btn-stage-frontend" class="stage-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Front-End (1–4)
+                    </button>
+                    <button onclick="filterStage('middleend')" id="btn-stage-middleend" class="stage-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Middle-End (5–7)
+                    </button>
+                    <button onclick="filterStage('backend')" id="btn-stage-backend" class="stage-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Back-End (8–11)
+                    </button>
+                </div>
+
+                <!-- Guided Process Tour Controls -->
+                <div class="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1">
+                    <button onclick="prevStep()" title="Previous Step (Left Arrow)" class="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    
+                    <button onclick="toggleAutoPlay()" id="btn-autoplay" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+                        <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        <svg id="icon-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                        <span id="text-autoplay">Play Process Tour</span>
+                    </button>
+
+                    <button onclick="nextStep()" title="Next Step (Right Arrow)" class="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN 3-COLUMN TECHNICAL SCHEMATIC DIAGRAM                                 -->
+    <!-- ========================================================================= -->
+    <main class="flex-1 max-w-[1620px] w-full mx-auto px-4 sm:px-6 py-5 pb-48">
+        
+        <div id="process-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative items-stretch">
+
+            <!-- ===================================================================== -->
+            <!-- COLUMN 1: ELECTRODE FABRICATION (FRONT-END)                           -->
+            <!-- ===================================================================== -->
+            <section id="col-frontend" class="stage-column flex flex-col bg-[#EFF6FF] border border-blue-200 rounded-2xl p-4 shadow-sm relative">
+                
+                <!-- Stage Banner -->
+                <div class="bg-blue-700 text-white rounded-xl px-4 py-2.5 mb-4 shadow-sm flex items-center justify-between">
+                    <h2 class="text-sm sm:text-base font-extrabold tracking-wide">ELECTRODE FABRICATION (FRONT-END)</h2>
+                    <span class="bg-blue-800 text-blue-100 text-xs font-mono font-semibold px-2.5 py-0.5 rounded-md">Steps 1–4</span>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-3 justify-between">
+
+                    <!-- STEP 1: Slurry Mixing -->
+                    <div id="card-step-1" onclick="selectStep(1)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">1</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Slurry Mixing</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Planetary Mixer</span>
+                        </div>
+                        
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 118" class="w-full h-27">
+                                <!-- Left Input Ingredients -->
+                                <text x="8" y="18" font-size="9.5" font-weight="700" fill="#1e293b">Active Material</text>
+                                <path d="M 85 15 Q 112 15 126 36" fill="none" stroke="#d97706" stroke-width="2.2" class="animate-flow"/>
+
+                                <text x="8" y="42" font-size="9.5" font-weight="700" fill="#1e293b">Binder</text>
+                                <path d="M 46 39 Q 90 39 124 48" fill="none" stroke="#7c3aed" stroke-width="2.2" class="animate-flow"/>
+
+                                <text x="8" y="66" font-size="9.5" font-weight="700" fill="#1e293b">Conductive Agent</text>
+                                <path d="M 96 63 L 124 60" fill="none" stroke="#475569" stroke-width="2.2" class="animate-flow"/>
+
+                                <text x="8" y="90" font-size="9.5" font-weight="700" fill="#1e293b">Solvent</text>
+                                <path d="M 48 87 L 124 74" fill="none" stroke="#0284c7" stroke-width="2.2" class="animate-flow"/>
+
+                                <!-- Right Input Ingredients -->
+                                <text x="236" y="24" font-size="9.5" font-weight="700" fill="#1e293b">Conductive Agent</text>
+                                <path d="M 232 21 Q 214 21 208 40" fill="none" stroke="#475569" stroke-width="2.2" class="animate-flow"/>
+
+                                <text x="236" y="48" font-size="9.5" font-weight="700" fill="#1e293b">Solvent</text>
+                                <path d="M 232 45 Q 214 45 210 56" fill="none" stroke="#0284c7" stroke-width="2.2" class="animate-flow"/>
+
+                                <!-- Overhead Drive Motor -->
+                                <rect x="152" y="4" width="32" height="22" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                                <line x1="156" y1="9" x2="180" y2="9" stroke="#94a3b8" stroke-width="1.5"/>
+                                <line x1="156" y1="14" x2="180" y2="14" stroke="#94a3b8" stroke-width="1.5"/>
+
+                                <!-- Slurry Mixing Tank -->
+                                <rect x="128" y="34" width="80" height="72" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                <!-- Active Slurry Fill -->
+                                <path d="M 130 56 Q 168 51 206 56 L 206 100 Q 206 104 202 104 L 134 104 Q 130 104 130 100 Z" fill="#526d61"/>
+                                <!-- Rotating Impeller -->
+                                <line x1="168" y1="26" x2="168" y2="88" stroke="#1e293b" stroke-width="3.5"/>
+                                <g class="animate-impeller" style="transform-origin: 168px 82px;">
+                                    <ellipse cx="152" cy="82" rx="14" ry="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
+                                    <ellipse cx="184" cy="82" rx="14" ry="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
+                                </g>
+
+                                <text x="218" y="84" font-size="10" font-weight="700" fill="#1e293b">Slurry Tank</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Coating & Drying -->
+                    <div id="card-step-2" onclick="selectStep(2)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">2</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Coating &amp; Drying</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Slot-Die &amp; Oven</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 112" class="w-full h-26">
+                                <!-- Copper/Aluminum Unwind Roll -->
+                                <circle cx="38" cy="72" r="22" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+                                <circle cx="38" cy="72" r="7" fill="#f8fafc" stroke="#78350f" stroke-width="1.5"/>
+                                <text x="6" y="106" font-size="9" font-weight="700" fill="#1e293b">Copper / Aluminum</text>
+
+                                <!-- Foil Substrate Web -->
+                                <line x1="38" y1="50" x2="306" y2="50" stroke="#d97706" stroke-width="3.5"/>
+                                <!-- Coated Active Layer -->
+                                <line x1="94" y1="46.5" x2="306" y2="46.5" stroke="#4d7c6f" stroke-width="3.5" class="animate-flow-fast"/>
+
+                                <!-- Slurry Coater Head -->
+                                <polygon points="80,14 110,14 100,44 90,44" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                <text x="64" y="10" font-size="9.5" font-weight="700" fill="#1e293b">Slurry Coater</text>
+
+                                <!-- Drying Oven -->
+                                <rect x="136" y="22" width="124" height="56" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                <rect x="145" y="30" width="106" height="40" rx="3" fill="#fed7aa" stroke="#ea580c" stroke-width="1.2"/>
+                                <text x="163" y="42" font-size="8.5" font-weight="800" fill="#9a3412">DRYING OVEN</text>
+
+                                <!-- Rising Solvent Evaporation Waves -->
+                                <path d="M 164 66 Q 168 57 164 49" fill="none" stroke="#ea580c" stroke-width="1.8" class="animate-vapor-1"/>
+                                <path d="M 197 66 Q 201 57 197 49" fill="none" stroke="#ea580c" stroke-width="1.8" class="animate-vapor-2"/>
+                                <path d="M 230 66 Q 234 57 230 49" fill="none" stroke="#ea580c" stroke-width="1.8" class="animate-vapor-3"/>
+
+                                <!-- Exhaust Arrows -->
+                                <path d="M 176 22 L 176 8" fill="none" stroke="#0284c7" stroke-width="2" class="animate-vapor-1"/>
+                                <path d="M 220 22 L 220 8" fill="none" stroke="#0284c7" stroke-width="2" class="animate-vapor-2"/>
+                                <text x="148" y="92" font-size="9" font-weight="700" fill="#0369a1">Solvent Evaporation</text>
+
+                                <!-- Rewind Roll -->
+                                <circle cx="302" cy="68" r="18" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+                                <circle cx="302" cy="68" r="6" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: Calendering -->
+                    <div id="card-step-3" onclick="selectStep(3)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">3</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Calendering</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Pressure Rollers</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 96" class="w-full h-22">
+                                <!-- Thick Uncompressed Electrode Web -->
+                                <rect x="16" y="40" width="144" height="16" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+                                <line x1="16" y1="48" x2="160" y2="48" stroke="#d97706" stroke-width="2"/>
+
+                                <!-- Compressed Electrode Web -->
+                                <rect x="160" y="44" width="164" height="8" fill="#4d7c6f" stroke="#1e293b" stroke-width="1"/>
+                                <line x1="160" y1="48" x2="324" y2="48" stroke="#d97706" stroke-width="1.5"/>
+
+                                <!-- Top Pressure Roller -->
+                                <g class="animate-roller-cw">
+                                    <circle cx="160" cy="23" r="20" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+                                    <line x1="160" y1="4" x2="160" y2="42" stroke="#fdba74" stroke-width="1.5"/>
+                                    <line x1="141" y1="23" x2="179" y2="23" stroke="#fdba74" stroke-width="1.5"/>
+                                    <circle cx="160" cy="23" r="5" fill="#f8fafc" stroke="#7c2d12" stroke-width="1.5"/>
+                                </g>
+
+                                <!-- Bottom Pressure Roller -->
+                                <g class="animate-roller-ccw">
+                                    <circle cx="160" cy="73" r="20" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+                                    <line x1="160" y1="54" x2="160" y2="92" stroke="#fdba74" stroke-width="1.5"/>
+                                    <line x1="141" y1="73" x2="179" y2="73" stroke="#fdba74" stroke-width="1.5"/>
+                                    <circle cx="160" cy="73" r="5" fill="#f8fafc" stroke="#7c2d12" stroke-width="1.5"/>
+                                </g>
+
+                                <text x="20" y="24" font-size="9.5" font-weight="700" fill="#1e293b">Pressure Rollers</text>
+                                <text x="202" y="34" font-size="9.5" font-weight="700" fill="#1e293b">Compressed Electrode</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: Slitting -->
+                    <div id="card-step-4" onclick="selectStep(4)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">4</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Slitting</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Rotary Slitter</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 96" class="w-full h-22">
+                                <!-- Wide Master Roll -->
+                                <rect x="16" y="18" width="42" height="56" rx="6" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+                                <!-- Unwinding Wide Electrode -->
+                                <rect x="58" y="24" width="72" height="44" fill="#526d61" stroke="#1e293b" stroke-width="1.2"/>
+
+                                <!-- Rotary Slitting Machine Blades -->
+                                <rect x="128" y="14" width="12" height="66" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>
+                                <!-- Slit Lines -->
+                                <line x1="134" y1="24" x2="245" y2="24" stroke="#ef4444" stroke-width="1.5" class="animate-flow-fast"/>
+                                <line x1="134" y1="36" x2="245" y2="36" stroke="#ef4444" stroke-width="1.5" class="animate-flow-fast"/>
+                                <line x1="134" y1="48" x2="245" y2="48" stroke="#ef4444" stroke-width="1.5" class="animate-flow-fast"/>
+                                <line x1="134" y1="60" x2="245" y2="60" stroke="#ef4444" stroke-width="1.5" class="animate-flow-fast"/>
+
+                                <!-- Slit Electrode Strips -->
+                                <rect x="140" y="25" width="105" height="9" fill="#4d7c6f"/>
+                                <rect x="140" y="37" width="105" height="9" fill="#4d7c6f"/>
+                                <rect x="140" y="49" width="105" height="9" fill="#4d7c6f"/>
+                                <rect x="140" y="61" width="105" height="9" fill="#4d7c6f"/>
+
+                                <!-- Slit Width Dimension Callout -->
+                                <line x1="252" y1="25" x2="252" y2="34" stroke="#dc2626" stroke-width="1.5"/>
+                                <text x="258" y="33" font-size="9" font-weight="700" fill="#dc2626">Slit Width</text>
+
+                                <text x="258" y="54" font-size="9.5" font-weight="700" fill="#1e293b">Electrode</text>
+                                <text x="258" y="66" font-size="9.5" font-weight="700" fill="#1e293b">Strips</text>
+                                <text x="86" y="11" font-size="9.5" font-weight="700" fill="#1e293b">Slitting Machine</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- COLUMN 2: CELL ASSEMBLY (MIDDLE-END)                                  -->
+            <!-- ===================================================================== -->
+            <section id="col-middleend" class="stage-column flex flex-col bg-[#EFF6FF] border border-blue-200 rounded-2xl p-4 shadow-sm relative">
+                
+                <!-- Inter-Column Flow Bridge (Desktop) -->
+                <div class="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-blue-600 text-white items-center justify-center shadow-md border-2 border-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                </div>
+
+                <!-- Stage Banner -->
+                <div class="bg-blue-700 text-white rounded-xl px-4 py-2.5 mb-4 shadow-sm flex items-center justify-between">
+                    <h2 class="text-sm sm:text-base font-extrabold tracking-wide">CELL ASSEMBLY (MIDDLE-END)</h2>
+                    <span class="bg-blue-800 text-blue-100 text-xs font-mono font-semibold px-2.5 py-0.5 rounded-md">Steps 5–7</span>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-4 justify-between">
+
+                    <!-- STEP 5: Winding / Stacking -->
+                    <div id="card-step-5" onclick="selectStep(5)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3.5 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">5</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Winding / Stacking</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Jelly Roll &amp; Stack</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 136" class="w-full h-32">
+                                <!-- Left: Cylindrical Jelly Roll Winding -->
+                                <text x="12" y="14" font-size="9.5" font-weight="800" fill="#1d4ed8">A. Winding (Jelly Roll)</text>
+                                <g class="animate-roller-cw">
+                                    <circle cx="62" cy="66" r="28" fill="#526d61" stroke="#1e293b" stroke-width="2"/>
+                                    <circle cx="62" cy="66" r="21" fill="none" stroke="#f8fafc" stroke-width="2" stroke-dasharray="10 4"/>
+                                    <circle cx="62" cy="66" r="14" fill="none" stroke="#d97706" stroke-width="2"/>
+                                    <circle cx="62" cy="66" r="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/>
+                                </g>
+                                <!-- Feeding Webs -->
+                                <line x1="88" y1="48" x2="136" y2="48" stroke="#4d7c6f" stroke-width="2.5" class="animate-flow-fast"/>
+                                <line x1="90" y1="57" x2="136" y2="57" stroke="#94a3b8" stroke-width="2" class="animate-flow-fast"/>
+                                <line x1="90" y1="66" x2="136" y2="66" stroke="#d97706" stroke-width="2.5" class="animate-flow-fast"/>
+                                <text x="24" y="112" font-size="9.5" font-weight="700" fill="#1e293b">Jelly Roll Core</text>
+
+                                <!-- Divider -->
+                                <line x1="158" y1="12" x2="158" y2="124" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+                                <!-- Right: Z-Stacking for Pouch Cells -->
+                                <text x="172" y="14" font-size="9.5" font-weight="800" fill="#1d4ed8">B. Stacking (Pouch)</text>
+                                <g class="animate-stack">
+                                    <!-- Separator -->
+                                    <polygon points="205,34 268,23 316,34 253,45" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+                                    <text x="166" y="32" font-size="8" font-weight="700" fill="#334155">Separator</text>
+
+                                    <!-- Cathode -->
+                                    <polygon points="205,49 268,38 316,49 253,60" fill="#4d7c6f" stroke="#1e293b" stroke-width="1.2"/>
+                                    <text x="166" y="50" font-size="8" font-weight="700" fill="#334155">Cathode</text>
+
+                                    <!-- Anode -->
+                                    <polygon points="205,64 268,53 316,64 253,75" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
+                                    <text x="166" y="68" font-size="8" font-weight="700" fill="#334155">Anode</text>
+                                </g>
+
+                                <!-- Stacked Cell Base -->
+                                <rect x="204" y="86" width="106" height="22" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+                                <line x1="206" y1="92" x2="308" y2="92" stroke="#4d7c6f" stroke-width="2"/>
+                                <line x1="206" y1="98" x2="308" y2="98" stroke="#d97706" stroke-width="2"/>
+                                <text x="224" y="122" font-size="9.5" font-weight="700" fill="#1e293b">Pouch Cells</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 6: Auto Packing & Tab Welding -->
+                    <div id="card-step-6" onclick="selectStep(6)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3.5 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">6</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Auto Packing &amp; Tab Welding</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Laser Welder</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 120" class="w-full h-28">
+                                <!-- Conveyor Belt -->
+                                <rect x="14" y="88" width="312" height="14" rx="7" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                                <line x1="22" y1="95" x2="318" y2="95" stroke="#f8fafc" stroke-width="2" class="animate-flow-fast"/>
+
+                                <!-- Laser Welder Head -->
+                                <rect x="34" y="14" width="36" height="26" rx="4" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                                <text x="18" y="10" font-size="9" font-weight="700" fill="#1e293b">Laser Welder</text>
+                                <!-- Laser Beam & Spark -->
+                                <line x1="52" y1="40" x2="52" y2="58" stroke="#ef4444" stroke-width="2.5" class="animate-laser"/>
+                                <circle cx="52" cy="58" r="4" fill="#f59e0b" class="animate-laser"/>
+
+                                <!-- Cell on Conveyor -->
+                                <rect x="40" y="58" width="24" height="30" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="48" y="52" width="8" height="6" fill="#d97706"/>
+
+                                <!-- Auto Case Insertion Housing -->
+                                <rect x="128" y="18" width="80" height="70" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                <rect x="138" y="28" width="60" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+                                <text x="84" y="34" font-size="8.5" font-weight="700" fill="#1e293b">Case Insertion</text>
+                                <path d="M 114 38 L 127 48" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+                                <!-- Tab Feeder -->
+                                <rect x="242" y="16" width="28" height="18" rx="3" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
+                                <text x="276" y="28" font-size="9" font-weight="700" fill="#1e293b">Tabs</text>
+                                <path d="M 256 34 L 256 54" fill="none" stroke="#d97706" stroke-width="2" class="animate-flow"/>
+
+                                <!-- Sealed Can / Pouch Cells Exiting -->
+                                <rect x="244" y="56" width="24" height="32" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="282" y="56" width="24" height="32" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+                                <text x="244" y="114" font-size="9" font-weight="700" fill="#1e293b">Can / Pouch</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 7: Vacuum Baking & Electrolyte Injection -->
+                    <div id="card-step-7" onclick="selectStep(7)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3.5 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">7</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Vacuum Baking &amp; Electrolyte Injection</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Dry Room</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 120" class="w-full h-28">
+                                <!-- Left: Vacuum Oven -->
+                                <rect x="16" y="24" width="92" height="74" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                <rect x="28" y="40" width="52" height="42" rx="3" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+                                <text x="20" y="16" font-size="9.5" font-weight="700" fill="#1e293b">Vacuum Oven</text>
+                                <!-- Moisture Removal Vapor -->
+                                <path d="M 44 52 L 44 43" stroke="#0284c7" stroke-width="1.8" class="animate-vapor-1"/>
+                                <path d="M 62 52 L 62 43" stroke="#0284c7" stroke-width="1.8" class="animate-vapor-2"/>
+
+                                <!-- Moisture Removal Transfer Arrow -->
+                                <path d="M 114 60 L 158 60" fill="none" stroke="#16a34a" stroke-width="2.5" class="animate-flow"/>
+                                <text x="114" y="42" font-size="8.5" font-weight="700" fill="#0369a1">Moisture</text>
+                                <text x="114" y="52" font-size="8.5" font-weight="700" fill="#0369a1">Removal</text>
+
+                                <!-- Right: Electrolyte Injector Station -->
+                                <rect x="168" y="64" width="152" height="36" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                                <!-- Liquid Electrolyte Reservoir -->
+                                <rect x="184" y="30" width="28" height="34" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                                <text x="174" y="20" font-size="8.5" font-weight="700" fill="#0369a1">Electrolyte</text>
+
+                                <!-- Injection Nozzle -->
+                                <rect x="248" y="12" width="16" height="26" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>
+                                <line x1="256" y1="38" x2="256" y2="52" stroke="#1e293b" stroke-width="2"/>
+                                <!-- Animated Electrolyte Droplet -->
+                                <circle cx="256" cy="52" r="2.8" fill="#0284c7" class="animate-drip"/>
+
+                                <!-- Cell Being Filled -->
+                                <rect x="242" y="66" width="28" height="30" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                <text x="274" y="28" font-size="9" font-weight="700" fill="#1e293b">Electrolyte</text>
+                                <text x="274" y="39" font-size="9" font-weight="700" fill="#1e293b">Injector</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- COLUMN 3: CELL FINISHING (BACK-END)                                   -->
+            <!-- ===================================================================== -->
+            <section id="col-backend" class="stage-column flex flex-col bg-[#EFF6FF] border border-blue-200 rounded-2xl p-4 shadow-sm relative">
+                
+                <!-- Inter-Column Flow Bridge (Desktop) -->
+                <div class="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-blue-600 text-white items-center justify-center shadow-md border-2 border-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                </div>
+
+                <!-- Stage Banner -->
+                <div class="bg-blue-700 text-white rounded-xl px-4 py-2.5 mb-4 shadow-sm flex items-center justify-between">
+                    <h2 class="text-sm sm:text-base font-extrabold tracking-wide">CELL FINISHING (BACK-END)</h2>
+                    <span class="bg-blue-800 text-blue-100 text-xs font-mono font-semibold px-2.5 py-0.5 rounded-md">Steps 8–11</span>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-3 justify-between">
+
+                    <!-- STEP 8: The ACT Process (Activation & Aging) -->
+                    <div id="card-step-8" onclick="selectStep(8)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">8</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">The ACT Process (Activation &amp; Aging)</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Formation</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 100" class="w-full h-24">
+                                <!-- Rack 1: Formation Cycling -->
+                                <rect x="10" y="18" width="84" height="66" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+                                <text x="12" y="12" font-size="8.5" font-weight="700" fill="#1e293b">Formation Cycling</text>
+                                <rect x="18" y="27" width="13" height="21" rx="2" fill="#0284c7"/>
+                                <rect x="36" y="27" width="13" height="21" rx="2" fill="#0284c7"/>
+                                <rect x="54" y="27" width="13" height="21" rx="2" fill="#0284c7"/>
+                                <rect x="72" y="27" width="13" height="21" rx="2" fill="#0284c7"/>
+                                <!-- Charging LEDs -->
+                                <circle cx="24.5" cy="23" r="2" fill="#22c55e" class="animate-led"/>
+                                <circle cx="42.5" cy="23" r="2" fill="#f59e0b" class="animate-led"/>
+                                <circle cx="60.5" cy="23" r="2" fill="#22c55e" class="animate-led"/>
+                                <circle cx="78.5" cy="23" r="2" fill="#f59e0b" class="animate-led"/>
+
+                                <rect x="18" y="56" width="13" height="21" rx="2" fill="#f59e0b"/>
+                                <rect x="36" y="56" width="13" height="21" rx="2" fill="#f59e0b"/>
+                                <rect x="54" y="56" width="13" height="21" rx="2" fill="#f59e0b"/>
+                                <rect x="72" y="56" width="13" height="21" rx="2" fill="#f59e0b"/>
+
+                                <!-- Arrow 1 -->
+                                <path d="M 98 51 L 120 51" stroke="#ea580c" stroke-width="2" class="animate-flow"/>
+
+                                <!-- Rack 2: SEI Layer Formation -->
+                                <rect x="124" y="18" width="90" height="66" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                                <text x="126" y="12" font-size="8.5" font-weight="700" fill="#1e293b">SEI Layer Formation</text>
+                                <rect x="134" y="28" width="70" height="40" rx="2" fill="#fed7aa" stroke="#ea580c" stroke-width="1.2"/>
+                                <text x="142" y="52" font-size="8.5" font-weight="800" fill="#9a3412">TEMP CTRL</text>
+                                <text x="124" y="95" font-size="8" font-weight="700" fill="#475569">Temperature Control</text>
+
+                                <!-- Arrow 2 -->
+                                <path d="M 218 51 L 240 51" stroke="#d97706" stroke-width="2" class="animate-flow"/>
+
+                                <!-- Rack 3: Aging -->
+                                <rect x="244" y="18" width="86" height="66" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+                                <text x="272" y="12" font-size="8.5" font-weight="700" fill="#1e293b">Aging</text>
+                                <rect x="254" y="28" width="66" height="20" rx="2" fill="#64748b"/>
+                                <rect x="254" y="54" width="66" height="20" rx="2" fill="#64748b"/>
+                                <text x="258" y="95" font-size="8" font-weight="700" fill="#475569">Aging Period</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 9: Degassing & FEF -->
+                    <div id="card-step-9" onclick="selectStep(9)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">9</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Degassing &amp; FEF</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Seal &amp; Edge Fold</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 92" class="w-full h-21">
+                                <!-- Gas Pouch Venting -->
+                                <rect x="24" y="24" width="42" height="50" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                                <ellipse cx="66" cy="49" rx="6" ry="14" fill="#bae6fd" stroke="#0284c7" stroke-width="1"/>
+                                <circle cx="38" cy="14" r="5" fill="#bae6fd" stroke="#0284c7" stroke-width="1" class="animate-vapor-1"/>
+                                <circle cx="52" cy="12" r="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1" class="animate-vapor-2"/>
+                                <text x="18" y="86" font-size="8.5" font-weight="700" fill="#1e293b">Gas Pouch</text>
+
+                                <!-- Arrow -->
+                                <path d="M 80 49 L 114 49" stroke="#16a34a" stroke-width="2" class="animate-flow"/>
+
+                                <!-- Vacuum Heat Sealing Machine -->
+                                <rect x="122" y="20" width="70" height="54" rx="5" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="132" y="32" width="50" height="12" rx="2" fill="#ef4444" class="animate-laser"/>
+                                <text x="138" y="60" font-size="8" font-weight="800" fill="#ffffff">SEALER</text>
+                                <text x="138" y="86" font-size="8.5" font-weight="700" fill="#1e293b">Sealing</text>
+
+                                <!-- Arrow -->
+                                <path d="M 198 49 L 232 49" stroke="#16a34a" stroke-width="2" class="animate-flow"/>
+
+                                <!-- Edge Folding (FEF) -->
+                                <rect x="244" y="24" width="48" height="50" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="292" y="24" width="9" height="50" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
+                                <path d="M 308 36 Q 316 49 304 60" fill="none" stroke="#dc2626" stroke-width="2"/>
+                                <text x="236" y="86" font-size="8.5" font-weight="700" fill="#1e293b">Edge Folding</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 10: Quality Control (OCV, X-Ray, FQI) -->
+                    <div id="card-step-10" onclick="selectStep(10)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">10</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Quality Control (OCV, X-Ray, FQI)</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">100% Inspection</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 92" class="w-full h-21">
+                                <!-- Inspection Checklist -->
+                                <rect x="12" y="14" width="56" height="62" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                                <path d="M 22 29 L 27 34 L 35 25" fill="none" stroke="#16a34a" stroke-width="2.2"/>
+                                <line x1="40" y1="29" x2="60" y2="29" stroke="#94a3b8" stroke-width="2"/>
+                                <path d="M 22 44 L 27 49 L 35 40" fill="none" stroke="#16a34a" stroke-width="2.2"/>
+                                <line x1="40" y1="44" x2="60" y2="44" stroke="#94a3b8" stroke-width="2"/>
+                                <path d="M 22 59 L 27 64 L 35 55" fill="none" stroke="#16a34a" stroke-width="2.2"/>
+                                <line x1="40" y1="59" x2="60" y2="59" stroke="#94a3b8" stroke-width="2"/>
+
+                                <!-- Arrow -->
+                                <path d="M 74 45 L 98 45" stroke="#dc2626" stroke-width="2" class="animate-flow"/>
+
+                                <!-- X-Ray & OCV Workstation Monitor -->
+                                <rect x="104" y="12" width="76" height="52" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                                <rect x="116" y="22" width="52" height="32" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+                                <line x1="120" y1="29" x2="164" y2="29" stroke="#38bdf8" stroke-width="1.5"/>
+                                <line x1="120" y1="37" x2="164" y2="37" stroke="#fb923c" stroke-width="1.5"/>
+                                <line x1="120" y1="45" x2="164" y2="45" stroke="#38bdf8" stroke-width="1.5"/>
+                                <!-- Sweeping X-Ray Scanner Laser -->
+                                <line x1="118" y1="16" x2="118" y2="60" stroke="#22c55e" stroke-width="2.2" class="animate-xray"/>
+                                <rect x="132" y="64" width="20" height="8" fill="#475569"/>
+                                <line x1="122" y1="72" x2="162" y2="72" stroke="#334155" stroke-width="2"/>
+
+                                <!-- Labels -->
+                                <text x="190" y="24" font-size="8.5" font-weight="700" fill="#1e293b">• OCV Tester (Voltage)</text>
+                                <text x="190" y="43" font-size="8.5" font-weight="700" fill="#0369a1">• X-Ray Scanner (Internal)</text>
+                                <text x="190" y="62" font-size="8.5" font-weight="700" fill="#15803d">• FQI Visual Check</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Down Arrow -->
+                    <div class="flex justify-center -my-1.5 z-10">
+                        <div class="bg-blue-100 text-blue-700 rounded-full p-1 border border-blue-300 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- STEP 11: Dispatch -->
+                    <div id="card-step-11" onclick="selectStep(11)" class="step-card cursor-pointer rounded-xl border-2 border-slate-200 p-3 shadow-sm relative group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">11</span>
+                                <h3 class="font-bold text-slate-900 text-sm group-hover:text-blue-700 transition">Dispatch</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">EV Modules</span>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-lg border border-slate-200/80 p-2 flex items-center justify-center">
+                            <svg viewBox="0 0 340 86" class="w-full h-20">
+                                <!-- Finished Prismatic Cells -->
+                                <rect x="20" y="18" width="24" height="46" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="28" y="12" width="8" height="6" fill="#d97706"/>
+                                <rect x="50" y="18" width="24" height="46" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="58" y="12" width="8" height="6" fill="#d97706"/>
+
+                                <!-- Arrow -->
+                                <path d="M 82 41 L 116 41" stroke="#0284c7" stroke-width="2.2" class="animate-flow-fast"/>
+
+                                <!-- Battery Pack / EV Shipping Crate -->
+                                <rect x="124" y="14" width="98" height="52" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+                                <rect x="131" y="21" width="19" height="17" rx="2" fill="#4d7c6f"/>
+                                <rect x="153" y="21" width="19" height="17" rx="2" fill="#4d7c6f"/>
+                                <rect x="175" y="21" width="19" height="17" rx="2" fill="#4d7c6f"/>
+                                <rect x="197" y="21" width="19" height="17" rx="2" fill="#4d7c6f"/>
+
+                                <rect x="131" y="42" width="19" height="17" rx="2" fill="#0284c7"/>
+                                <rect x="153" y="42" width="19" height="17" rx="2" fill="#0284c7"/>
+                                <rect x="175" y="42" width="19" height="17" rx="2" fill="#0284c7"/>
+                                <rect x="197" y="42" width="19" height="17" rx="2" fill="#0284c7"/>
+
+                                <!-- Dispatch Labels -->
+                                <text x="232" y="26" font-size="8.5" font-weight="700" fill="#1e293b">• Battery Packs / EVs</text>
+                                <text x="232" y="44" font-size="8.5" font-weight="700" fill="#1e293b">• Sorted Cells</text>
+                                <text x="232" y="62" font-size="8.5" font-weight="700" fill="#15803d">• Ready for Shipment</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- BOTTOM ENGINEERING INSPECTOR PANEL                                        -->
+    <!-- ========================================================================= -->
+    <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] z-40">
+        <div class="max-w-[1620px] mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                
+                <!-- Left: Step Identity -->
+                <div class="flex items-start gap-3 md:w-1/3">
+                    <div id="detail-badge" class="w-11 h-11 rounded-xl bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
+                        1
+                    </div>
+                    <div>
+                        <span id="detail-stage" class="text-[10px] font-mono uppercase font-bold tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
+                            Front-End • Electrode Fabrication
+                        </span>
+                        <h4 id="detail-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+                            1. Slurry Mixing
+                        </h4>
+                        <p id="detail-subtitle" class="text-xs text-slate-500">
+                            Click any step card or press "Play Process Tour" to walk through the production line.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Middle: Technical Explanation -->
+                <div class="md:w-5/12 border-t md:border-t-0 md:border-l border-slate-200 pt-2 md:pt-0 md:pl-5">
+                    <p id="detail-description" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Active cathode/anode powders (NMC/LFP or Graphite/Silicon), conductive carbon black, and polymeric binders are homogenized in solvent inside high-shear planetary mixers to form a uniform, bubble-free paste.
+                    </p>
+                </div>
+
+                <!-- Right: Key Process Parameters -->
+                <div class="md:w-1/4 border-t md:border-t-0 md:border-l border-slate-200 pt-2 md:pt-0 md:pl-5 flex flex-col justify-center">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 font-bold mb-1">Key Process Parameters</span>
+                    <div id="detail-metrics" class="flex flex-wrap gap-1.5">
+                        <span class="text-xs font-mono bg-slate-100 text-slate-800 px-2 py-1 rounded border border-slate-200">Viscosity: 2,500–5,500 cP</span>
+                        <span class="text-xs font-mono bg-slate-100 text-slate-800 px-2 py-1 rounded border border-slate-200">Vacuum Degas</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- INTERACTIVE LOGIC & TOUR CONTROLLER                                       -->
+    <!-- ========================================================================= -->
+    <script>
+        const processSteps = {
+            1: {
+                step: 1,
+                stage: "Front-End • Electrode Fabrication",
+                stageKey: "frontend",
+                title: "1. Slurry Mixing",
+                subtitle: "Homogenizing active powder, conductive carbon, binder & solvent",
+                description: "Active materials (NMC/LFP cathode or Graphite/Si anode), conductive additives (carbon black/CNTs), and binders (PVDF or SBR/CMC) are mixed with solvent (NMP or deionized water) under vacuum to create a smooth, agglomerate-free slurry.",
+                metrics: ["Viscosity: 2,500–5,500 cP", "Solid Content: 55%–72%", "Vacuum De-aeration"]
+            },
+            2: {
+                step: 2,
+                stage: "Front-End • Electrode Fabrication",
+                stageKey: "frontend",
+                title: "2. Coating & Drying",
+                subtitle: "Slot-die slurry deposition onto Copper / Aluminum foil & solvent drying",
+                description: "A precision slot-die coater applies wet slurry onto Aluminum foil (cathode) or Copper foil (anode). The coated web passes through multi-zone drying ovens (110°C–140°C) where evaporated solvent is condensed and recovered.",
+                metrics: ["Loading Tolerance ±1.0%", "Cu (6–8µm) / Al (12–15µm)", "NMP Solvent Recovery"]
+            },
+            3: {
+                step: 3,
+                stage: "Front-End • Electrode Fabrication",
+                stageKey: "frontend",
+                title: "3. Calendering",
+                subtitle: "High-pressure roller compaction for higher energy density",
+                description: "Dried electrode coils pass between heavy heated steel pressure rollers to compress the coating thickness. This increases volumetric energy density, improves particle-to-foil electrical contact, and controls electrode porosity.",
+                metrics: ["Target Porosity: 25%–32%", "Thickness ±1.5 µm", "Roller Temp: 80°C–110°C"]
+            },
+            4: {
+                step: 4,
+                stage: "Front-End • Electrode Fabrication",
+                stageKey: "frontend",
+                title: "4. Slitting",
+                subtitle: "Cutting wide electrode rolls into exact cell-width strips",
+                description: "Wide master electrode rolls are slit by rotary shear blades into narrow electrode strips matched to the target cell dimensions, while optical sensors inspect edges to prevent metallic burrs.",
+                metrics: ["Edge Burr < 8 µm", "Slit Width ±0.08 mm", "Line Speed: 80–120 m/min"]
+            },
+            5: {
+                step: 5,
+                stage: "Middle-End • Cell Assembly",
+                stageKey: "middleend",
+                title: "5. Winding / Stacking",
+                subtitle: "Interleaving Anode, Separator & Cathode into Jelly Roll or Pouch Stack",
+                description: "Electrode strips are interleaved with microporous polymer separator film. Cylindrical cells use high-speed winding to form a Jelly Roll, while prismatic and pouch cells use Z-stacking for optimal space utilization.",
+                metrics: ["Anode Overhang ≥ 1.0 mm", "Separator: 9–16 µm PE/PP", "Tension Controlled"]
+            },
+            6: {
+                step: 6,
+                stage: "Middle-End • Cell Assembly",
+                stageKey: "middleend",
+                title: "6. Auto Packing & Tab Welding",
+                subtitle: "Laser/ultrasonic tab welding and insertion into Can or Pouch housing",
+                description: "Current collector foil tabs are welded to positive and negative terminals via laser or ultrasonic welders. Following a high-voltage short-circuit check, the cell core is inserted into its protective aluminum can or laminated pouch.",
+                metrics: ["Weld Resistance < 0.2 mΩ", "Hi-Pot Insulation Check", "Case Sealing"]
+            },
+            7: {
+                step: 7,
+                stage: "Middle-End • Cell Assembly",
+                stageKey: "middleend",
+                title: "7. Vacuum Baking & Electrolyte Injection",
+                subtitle: "Moisture removal in vacuum oven & precision liquid electrolyte filling",
+                description: "In an ultra-dry room (-45°C dew point), cells undergo vacuum baking at ~85°C to eliminate trace moisture before precision injectors dispense liquid LiPF₆ electrolyte into the cell under vacuum.",
+                metrics: ["Residual H₂O < 20 ppm", "Dew Point: -45°C", "Dosing Precision ±0.05 g"]
+            },
+            8: {
+                step: 8,
+                stage: "Back-End • Cell Finishing",
+                stageKey: "backend",
+                title: "8. The ACT Process (Activation & Aging)",
+                subtitle: "Formation cycling, SEI layer stabilization & controlled aging",
+                description: "Cells undergo initial charge/discharge formation cycling to build a protective Solid Electrolyte Interphase (SEI) layer on the anode, followed by temperature-controlled aging to verify voltage stability.",
+                metrics: ["Formation Rate: 0.05C–0.2C", "Chamber Temp: 35°C–45°C", "Aging: 7–14 Days"]
+            },
+            9: {
+                step: 9,
+                stage: "Back-End • Cell Finishing",
+                stageKey: "backend",
+                title: "9. Degassing & FEF",
+                subtitle: "Formation gas evacuation, final vacuum sealing & edge folding",
+                description: "Gases generated during initial SEI formation collect in the pouch's gas pocket. Vacuum degassing pierces the pocket to extract gas, permanently heat-seals the pouch, trims excess film, and folds the edge (FEF).",
+                metrics: ["Vacuum Level: -95 kPa", "Thermal Seal Integrity", "FEF Width ±0.2 mm"]
+            },
+            10: {
+                step: 10,
+                stage: "Back-End • Cell Finishing",
+                stageKey: "backend",
+                title: "10. Quality Control (OCV, X-Ray, FQI)",
+                subtitle: "Open Circuit Voltage testing, internal X-ray scan & final inspection",
+                description: "Every cell undergoes Open Circuit Voltage (OCV) and internal resistance grading, X-ray inspection to verify internal anode-cathode overhang alignment, and Final Quality Inspection (FQI) visual checks.",
+                metrics: ["K-Value: < 0.05 mV/hr", "X-Ray Overhang Check", "100% FQI Verification"]
+            },
+            11: {
+                step: 11,
+                stage: "Back-End • Cell Finishing",
+                stageKey: "backend",
+                title: "11. Dispatch",
+                subtitle: "Capacity sorting & packaging into EV Battery Packs for shipment",
+                description: "Validated cells are binned by matched capacity and internal resistance so modules balance evenly, then packed into shipping trays or EV battery packs at ~35% State of Charge ready for dispatch.",
+                metrics: ["Capacity Binning ±0.5%", "QR Traceability ID", "Shipping SoC: 30%–40%"]
+            }
+        };
+
+        let currentStep = 1;
+        let isPlaying = false;
+        let playInterval = null;
+        let activeStageFilter = 'all';
+
+        // Highlight selected step and update Engineering Inspector
+        function selectStep(stepNum) {
+            currentStep = stepNum;
+            const data = processSteps[stepNum];
+            if (!data) return;
+
+            for (let i = 1; i <= 11; i++) {
+                const card = document.getElementById(`card-step-${i}`);
+                if (!card) continue;
+
+                card.classList.remove('active-step', 'dimmed-step');
+                if (i === stepNum) {
+                    card.classList.add('active-step');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    card.classList.add('dimmed-step');
+                }
+            }
+
+            document.getElementById('detail-badge').textContent = data.step;
+            document.getElementById('detail-stage').textContent = data.stage;
+            document.getElementById('detail-title').textContent = data.title;
+            document.getElementById('detail-subtitle').textContent = data.subtitle;
+            document.getElementById('detail-description').textContent = data.description;
+
+            const metricsContainer = document.getElementById('detail-metrics');
+            metricsContainer.innerHTML = data.metrics.map(m =>
+                `<span class="text-xs font-mono bg-slate-100 text-slate-800 px-2 py-1 rounded border border-slate-200">${m}</span>`
+            ).join('');
+        }
+
+        function resetSelection() {
+            stopAutoPlay();
+            for (let i = 1; i <= 11; i++) {
+                const card = document.getElementById(`card-step-${i}`);
+                if (card) {
+                    card.classList.remove('active-step', 'dimmed-step');
+                }
+            }
+        }
+
+        function nextStep() {
+            let next = currentStep + 1;
+            if (next > 11) next = 1;
+            ensureStepStageVisible(next);
+            selectStep(next);
+        }
+
+        function prevStep() {
+            let prev = currentStep - 1;
+            if (prev < 1) prev = 11;
+            ensureStepStageVisible(prev);
+            selectStep(prev);
+        }
+
+        function ensureStepStageVisible(stepNum) {
+            if (activeStageFilter === 'all') return;
+            const targetStage = processSteps[stepNum].stageKey;
+            if (activeStageFilter !== targetStage) {
+                filterStage('all');
+            }
+        }
+
+        function toggleAutoPlay() {
+            if (isPlaying) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            isPlaying = true;
+            document.getElementById('icon-play').classList.add('hidden');
+            document.getElementById('icon-pause').classList.remove('hidden');
+            document.getElementById('text-autoplay').textContent = 'Pause Tour';
+            document.getElementById('btn-autoplay').classList.replace('bg-blue-600', 'bg-amber-600');
+            document.getElementById('btn-autoplay').classList.replace('hover:bg-blue-700', 'hover:bg-amber-700');
+
+            ensureStepStageVisible(currentStep);
+            selectStep(currentStep);
+
+            playInterval = setInterval(() => {
+                nextStep();
+            }, 3400);
+        }
+
+        function stopAutoPlay() {
+            isPlaying = false;
+            clearInterval(playInterval);
+            document.getElementById('icon-play').classList.remove('hidden');
+            document.getElementById('icon-pause').classList.add('hidden');
+            document.getElementById('text-autoplay').textContent = 'Play Process Tour';
+            document.getElementById('btn-autoplay').classList.replace('bg-amber-600', 'bg-blue-600');
+            document.getElementById('btn-autoplay').classList.replace('hover:bg-amber-700', 'hover:bg-blue-700');
+        }
+
+        function filterStage(stage) {
+            activeStageFilter = stage;
+            const grid = document.getElementById('process-grid');
+            const cols = {
+                frontend: document.getElementById('col-frontend'),
+                middleend: document.getElementById('col-middleend'),
+                backend: document.getElementById('col-backend')
+            };
+
+            document.querySelectorAll('.stage-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`btn-stage-${stage}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            if (stage === 'all') {
+                grid.className = 'grid grid-cols-1 lg:grid-cols-3 gap-6 relative items-stretch';
+                Object.values(cols).forEach(col => col.classList.remove('hidden', 'max-w-2xl', 'mx-auto', 'w-full'));
+            } else {
+                grid.className = 'grid grid-cols-1 gap-6 relative items-stretch';
+                Object.entries(cols).forEach(([key, col]) => {
+                    if (key === stage) {
+                        col.classList.remove('hidden');
+                        col.classList.add('max-w-2xl', 'mx-auto', 'w-full');
+                    } else {
+                        col.classList.add('hidden');
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextStep();
+            if (e.key === 'ArrowLeft') prevStep();
+            if (e.key === 'Escape') resetSelection();
+        });
+    </script>
+</body>
+</html>
